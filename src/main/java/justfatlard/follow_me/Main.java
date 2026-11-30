@@ -43,7 +43,8 @@ public class Main implements ModInitializer {
 		PandoricalApi.actionMenus().suggestMenu(MOD_ID + ":follow", "Follow", List.of(
 			ActionMenuApi.Button.runs("minecraft:saddle", "Ride along", "follow {player}"),
 			ActionMenuApi.Button.runs("minecraft:lead", "Give a ride", "follow lead {player}"),
-			ActionMenuApi.Button.runs("minecraft:compass", "Wander", "follow nobody"),
+			// Riding your own creature, steering it yourself.
+			ActionMenuApi.Button.runs("minecraft:carrot_on_a_stick", "Wander", "follow nobody"),
 			ActionMenuApi.Button.runs("minecraft:barrier", "Stop", "follow stop")));
 		PandoricalApi.commandHelp().describe("/follow <player>",
 			"Ask to ride along behind somebody on a creature that suits the land: hands off, and nothing can hurt you.");
