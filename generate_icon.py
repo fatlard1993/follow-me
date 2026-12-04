@@ -1,5 +1,15 @@
 #!/usr/bin/env python3
-"""Generate Follow Me's mod menu icon: the vanilla lead.
+"""Generate Follow Me's mod menu icon: a player walking ahead across the grass,
+and behind them, the follower riding a horse along their trail, hands off.
+
+Side view, both facing the way they go. The leader is Steve mid-stride, cut
+from the default skin's right-side faces, the far arm and leg drawn behind and
+swung the other way. The follower is Alex, sat the way the game sits a rider:
+legs out forward along the horse's back, arms reaching forward. The horse is
+vanilla's brown horse cut from its own UVs: the body's flank, four legs, the
+neck, head and muzzle tilted down at the model's thirty degrees, the mane and
+the tail. One texel scale for all of it, on a 64 pixel grid drawn at x2, over
+a clean sky and a strip of grass.
 
 Pure stdlib PNG reader and writer (zlib + struct) so it runs without Pillow,
 the same script generated art approach as the rest of the suite. Deterministic:
@@ -10,6 +20,7 @@ Usage: python3 generate_icon.py [path/to/minecraft.jar]
 """
 
 import glob
+import math
 import os
 import struct
 import sys
@@ -193,10 +204,168 @@ def scale(pixels, n):
     return [[px for px in row for _ in range(n)] for row in pixels for _ in range(n)]
 
 
+def paste(canvas, sprite, left, top):
+    """Lay a sprite on the canvas, its transparent pixels left out."""
+    for y, row in enumerate(sprite):
+        for x, px in enumerate(row):
+            if px[3] > 0 and 0 <= top + y < len(canvas) and 0 <= left + x < len(canvas[0]):
+                canvas[top + y][left + x] = px
+
+
+def crop(pixels, left, top, width, height):
+    return [row[left:left + width] for row in pixels[top:top + height]]
+
+
+def solid(width, height, colour):
+    return [[colour] * width for _ in range(height)]
+
+
+def outline(canvas, colour):
+    """A one pixel rim round everything opaque, so a shape holds its edge when
+    the mod menu draws the icon at 32px."""
+    h, w = len(canvas), len(canvas[0])
+    out = [row[:] for row in canvas]
+    for y in range(h):
+        for x in range(w):
+            if canvas[y][x][3]:
+                continue
+            if any(0 <= y + dy < h and 0 <= x + dx < w and canvas[y + dy][x + dx][3]
+                   for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1))):
+                out[y][x] = colour
+    return out
+
+
+
+
+def rotate_onto(canvas, sprite, deg, pivot, at):
+    """Draw a sprite turned `deg` degrees clockwise about its own `pivot`
+    (x, y), with that pivot landing on canvas point `at`. Nearest neighbour,
+    each canvas pixel looked up back in the sprite, so no texel is smeared."""
+    a = math.radians(deg)
+    ca, sa = math.cos(a), math.sin(a)
+    h, w = len(sprite), len(sprite[0])
+    reach = int(math.hypot(w, h)) + 2
+    px, py = pivot
+    ax, ay = at
+    for y in range(ay - reach, ay + reach):
+        for x in range(ax - reach, ax + reach):
+            if not (0 <= y < len(canvas) and 0 <= x < len(canvas[0])):
+                continue
+            dx, dy = x + 0.5 - ax, y + 0.5 - ay
+            sx = dx * ca + dy * sa + px
+            sy = -dx * sa + dy * ca + py
+            ix, iy = math.floor(sx), math.floor(sy)
+            if 0 <= ix < w and 0 <= iy < h and sprite[iy][ix][3]:
+                canvas[y][x] = sprite[iy][ix]
+
+
+def layered(skin, base, over, width, height):
+    """A face of a player skin with its outer layer (hat, jacket, sleeve) laid
+    over it."""
+    face = crop(skin, base[0], base[1], width, height)
+    paste(face, crop(skin, over[0], over[1], width, height), 0, 0)
+    return face
+
+
+def shade(sprite, f):
+    """Darken a sprite, for the limbs on the far side of a body."""
+    return [[(int(r * f), int(g * f), int(b * f), a) for r, g, b, a in row] for row in sprite]
+
+
+SKY = (0x8E, 0xB9, 0xF0, 0xFF)
+RIM = (0x1A, 0x1A, 0x1E, 0xFF)
+N = 64          # the picture's grid, drawn at x2
+GROUND = 52     # the row the feet stand on
+OX = 20         # where the scene's x = 0 falls on the grid
+OY = GROUND - 24  # model y 24 is the ground under a mob
+
+
+def horse(fig):
+    """The brown horse side-on, facing right, at the game's own model
+    coordinates (model z forward becomes screen x)."""
+    tex = vanilla("entity/horse/horse_brown.png")
+
+    def at(x, y):
+        return OX + x, OY + y
+
+    # the far legs first, a shade darker, then the near ones over them
+    leg = crop(tex, 48, 25, 4, 11)
+    far = shade(leg, 0.72)
+    paste(fig, far, *at(-9, 13))
+    paste(fig, far, *at(9, 13))
+    # tail: hangs from the rump and swings back thirty degrees
+    rotate_onto(fig, crop(tex, 42, 40, 4, 14), 30, (4, 0), at(-7, 6))
+    # body: the flank, front end to the right
+    paste(fig, crop(tex, 0, 54, 22, 10), *at(-10, 3))
+    paste(fig, leg, *at(-10, 13))
+    paste(fig, leg, *at(8, 13))
+    # head, neck, muzzle, mane and ear, laid out upright about the neck's
+    # pivot and turned forward thirty degrees the way the model holds them
+    head = solid(16, 20, CLEAR)
+    px, py = 7, 13                                   # pivot in this sprite
+    paste(head, crop(tex, 56, 38, 2, 16), px - 7, py - 11)   # mane
+    paste(head, crop(tex, 0, 42, 7, 12), px - 5, py - 6)     # neck
+    paste(head, crop(tex, 0, 20, 7, 5), px - 5, py - 11)     # head
+    paste(head, crop(tex, 0, 30, 5, 5), px + 2, py - 11)     # muzzle
+    paste(head, crop(tex, 19, 17, 1, 3), px - 5, py - 13)    # ear
+    rotate_onto(fig, head, 30, (px, py), at(12, 4))
+
+
+def player_side(skin):
+    """The right-side faces of a player, each with its outer layer."""
+    return {
+        "head": layered(skin, (0, 8), (32, 8), 8, 8),
+        "body": layered(skin, (16, 20), (16, 36), 4, 12),
+        "arm": layered(skin, (40, 20), (40, 36), 4, 12),
+        "leg": layered(skin, (0, 20), (0, 36), 4, 12),
+        "far_arm": layered(skin, (32, 52), (48, 52), 4, 12),
+        "far_leg": layered(skin, (16, 52), (0, 52), 4, 12),
+    }
+
+
+def rider(fig, hip_x, hip_y):
+    """Alex sat on the horse the way the game sits a rider: thighs out
+    forward along its back, arms reaching forward for the neck."""
+    p = player_side(vanilla("entity/player/wide/alex.png"))
+    x, y = OX + hip_x, OY + hip_y
+    rotate_onto(fig, shade(p["far_arm"], 0.72), -40, (2, 2), (x, y - 10))
+    paste(fig, p["body"], x - 2, y - 12)
+    paste(fig, p["head"], x - 4, y - 20)
+    rotate_onto(fig, p["leg"], -80, (2, 0), (x, y - 2))
+    rotate_onto(fig, p["arm"], -40, (2, 2), (x, y - 10))
+
+
+def walker(fig, foot_x):
+    """Steve mid-stride, walking away to the right: near leg forward and far
+    arm with it, the others back, thirty degrees each the way the walk
+    animation swings them."""
+    p = player_side(vanilla("entity/player/wide/steve.png"))
+    x, hip = OX + foot_x, OY + 12
+    swing = 28
+    rotate_onto(fig, shade(p["far_arm"], 0.72), -swing, (2, 2), (x, hip - 10))
+    rotate_onto(fig, shade(p["far_leg"], 0.72), swing, (2, 0), (x, hip))
+    rotate_onto(fig, p["leg"], -swing, (2, 0), (x, hip))
+    paste(fig, p["body"], x - 2, hip - 12)
+    paste(fig, p["head"], x - 4, hip - 20)
+    rotate_onto(fig, p["arm"], swing, (2, 2), (x, hip - 10))
+
+
 def build_icon():
-    """The lead is the game's own picture of one thing following another, and the Lead button
-    on the action menu wears it, so that is the icon."""
-    return scale(vanilla("item/lead.png"), 8)
+    canvas = solid(N, N, SKY)
+    grass = vanilla("block/grass_block_side.png")
+    dirt = vanilla("block/dirt.png")
+    for y in range(GROUND, N):
+        d = y - GROUND
+        for x in range(N):
+            canvas[y][x] = grass[d][x % 16] if d < 16 else dirt[d % 16][x % 16]
+
+    # each figure gets its own dark rim, so the rider stands off the horse
+    # and neither melts into the sky or the grass
+    for draw in (horse, lambda f: rider(f, -2, 3), lambda f: walker(f, 31)):
+        figure = solid(N, N, CLEAR)
+        draw(figure)
+        paste(canvas, outline(figure, RIM), 0, 0)
+    return scale(canvas, 2)
 
 
 if __name__ == "__main__":
