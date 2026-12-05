@@ -41,6 +41,7 @@ By what is underfoot first, then where you are:
 | Where | Ride |
 |---|---|
 | Lava, and most of the Nether | Strider |
+| The End | Happy ghast |
 | Water | Nautilus |
 | Crimson forest | Hoglin |
 | Soul sand valley, pale garden | Skeleton horse |
@@ -102,6 +103,6 @@ Pandorical is required on the server. The notice tray asks arrive in, the Follow
 
 | Setting | Default | |
 |---|---|---|
-| `leash` | `32` | How close, in blocks, a follower must be to the leader for an ask to start it. `/follow assign` is not held to it. |
+| `leash` | `32` | How close, in blocks, a follower must be to the leader for an ask to start it, from 16 to 128. `/follow assign` is not held to it. |
 
 How long an ask stands is one setting for every mod's requests, on Pandorical's page of the mod menu.
