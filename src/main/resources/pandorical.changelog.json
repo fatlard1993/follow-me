@@ -4,6 +4,9 @@
     "Either way round, the one asked decides; an op can also put players behind a leader with /follow assign."
   ],
   "versions": {
+    "1.2.7": [
+      "Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin."
+    ],
     "1.2.6": [
       "A smoke gametest, from the suite's shared setup: the mod loads, its mixins bind, a world comes up.",
       "A mod menu icon: steve walking ahead over the grass, alex riding a brown horse along behind him, hands off."
