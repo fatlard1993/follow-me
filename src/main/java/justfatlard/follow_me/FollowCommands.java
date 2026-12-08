@@ -10,6 +10,7 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
+import net.minecraft.commands.CommandPermissionLevels;
 /**
  * {@code /follow <player>} asks to ride along behind them, {@code /follow lead <player>} offers
  * them a ride behind you, {@code /follow nobody} puts you on a ride of your own to steer,
@@ -38,7 +39,7 @@ public final class FollowCommands {
 			.then(Commands.literal("deny").then(Commands.argument("player", EntityArgument.player())
 				.executes(context -> pair(context, Asks::deny))))
 			.then(Commands.literal("assign")
-				.requires(source -> Commands.LEVEL_GAMEMASTERS.check(source.permissions()))
+				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.then(Commands.argument("followers", EntityArgument.players())
 					.then(Commands.literal("nobody").executes(FollowCommands::assignNobody))
 					.then(Commands.argument("leader", EntityArgument.player())
