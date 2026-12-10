@@ -14,10 +14,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundPlayerRotationPacket;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.FluidTags;
@@ -153,6 +154,11 @@ public final class Rides {
 
 	/** On every mount, so one left in the world by a crash is recognised and cleared on load. */
 	private static final String TAG = "follow-me.ride";
+	/**
+	 * The puff a ride appears in, composed in {@code assets/follow-me/composed/poof.json} from soft wool
+	 * and snow: a chicken's egg plop would say a chicken had just laid. A client without Pandorical hears nothing.
+	 */
+	private static final SoundEvent POOF = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(Main.MOD_ID, "poof"));
 	private static final Set<UUID> live = ConcurrentHashMap.newKeySet();
 
 	/** Kept back along the trail: this, plus half again the creature's width, plus a spacing per place in line. */
@@ -714,7 +720,7 @@ public final class Rides {
 			}
 		}
 		level.sendParticles(ParticleTypes.POOF, ride.at.x, y + 0.5, ride.at.z, 12, 0.6, 0.4, 0.6, 0.02);
-		level.playSound(null, ride.at.x, y, ride.at.z, SoundEvents.CHICKEN_EGG, SoundSource.PLAYERS, 0.7F, 1.4F);
+		level.playSound(null, ride.at.x, y, ride.at.z, POOF, SoundSource.PLAYERS, 0.7F, 1.0F);
 	}
 
 	private static void discard(Ride ride, ServerPlayer follower) {

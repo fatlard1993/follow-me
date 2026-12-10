@@ -1,0 +1,12 @@
+{
+  "sound": "minecraft:block.wool.place",
+  "volume": 0.8,
+  "pitch": [1.5, 1.7],
+  "release": 0.25,
+  "layers": [
+    { "sound": "minecraft:block.wool.place" },
+    { "sound": "minecraft:block.powder_snow.place", "volume": 0.6, "pitch": 1.3 },
+    { "sound": "minecraft:entity.item.pickup", "volume": 0.4, "pitch": 0.8, "delay": 1 }
+  ],
+  "subtitle": "subtitles.follow-me.poof"
+}

@@ -1,4 +1,5 @@
 {
 	"follow-me.ask": "%s asks to ride along behind you. ",
-	"follow-me.ask-lead": "%s offers you a ride along behind them. You will not steer, and stay on until one of you stops it. "
+	"follow-me.ask-lead": "%s offers you a ride along behind them. You will not steer, and stay on until one of you stops it. ",
+	"subtitles.follow-me.poof": "Ride appears"
 }
