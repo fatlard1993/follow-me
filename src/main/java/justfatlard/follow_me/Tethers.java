@@ -8,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import justfatlard.pandorical.api.PandoricalApi;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -79,6 +80,10 @@ public final class Tethers {
 	public static String cannot(ServerPlayer follower, ServerPlayer leader, boolean near) {
 		if (follower == leader) return "Nobody can follow themselves";
 		if (follower.isSpectator() || leader.isSpectator()) return "Not while spectating";
+		// Nobody rides to or from somebody held at the gate or in a sealed world (spawn-lock's pen and
+		// lobby), which no visit crosses: a ride is a way across, carried through portals and teleports.
+		if (PandoricalApi.isClosed(follower)) return name(follower) + " can't ride along from where they are";
+		if (PandoricalApi.isClosed(leader)) return name(leader) + " can't be followed from where they are";
 		if (near && (follower.level() != leader.level() || follower.distanceTo(leader) > FollowConfig.leash())) {
 			return "Too far apart - stand within " + FollowConfig.leash() + " blocks first";
 		}
@@ -199,6 +204,15 @@ public final class Tethers {
 			if (follower.isSpectator() || !follower.isAlive()) {
 				tethers.remove(tether.follower, tether);
 				Rides.release(tether, follower, leader);
+				Main.say(leader, name(follower) + " is not following you any more");
+				continue;
+			}
+			// Into a sealed world, or held at the gate, either of them: let go here, before the ride
+			// would carry the follower across after the leader.
+			if (PandoricalApi.isClosed(follower) || PandoricalApi.isClosed(leader)) {
+				tethers.remove(tether.follower, tether);
+				Rides.release(tether, follower, leader);
+				Main.say(follower, "The ride stops here: nobody is carried in or out of where " + name(PandoricalApi.isClosed(leader) ? leader : follower) + " is");
 				Main.say(leader, name(follower) + " is not following you any more");
 				continue;
 			}
