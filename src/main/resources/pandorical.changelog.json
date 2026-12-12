@@ -4,6 +4,9 @@
     "Either way round, the one asked decides; an op can also put players behind a leader with /follow assign."
   ],
   "versions": {
+    "1.2.10": [
+      "Nobody rides along to or from someone waiting at the gate or in a sealed world, and a ride stops where it would carry somebody across into one."
+    ],
     "1.2.9": [
       "A ride appears with a soft puff, in place of a chicken's egg plop that said a chicken had just laid."
     ],
