@@ -174,6 +174,14 @@ public final class Rides {
 		BigBoatsShips.Ship ship;
 		/** The top of the water under a sloop, as a block height. */
 		int sea;
+		/** Where a wandering ride left to itself is making for, or null while its rider steers. */
+		Vec3 bound;
+		/** Ticks since the rider last touched a key, up to {@link #ROAM_IDLE}. */
+		int idle;
+		/** Ticks it has wanted to go on and not got anywhere. */
+		int stuck;
+		/** Ticks left climbing to get over what stopped it. */
+		int climb;
 		/** How far above the creature the rider sits, read off them as they ride. */
 		double seat = 0.3;
 	}
@@ -227,6 +235,18 @@ public final class Rides {
 	private static final int WANDER_REACH = 4;
 	/** Coming down this close over the ground, a steered flier lands. */
 	private static final double WANDER_LAND = 0.6;
+	/** Three seconds with no key touched, and a wandering ride sets off on its own again. */
+	private static final int ROAM_IDLE = 60;
+	/** How far off it makes for, and how far either side of straight on. */
+	private static final double ROAM_NEAR = 48;
+	private static final double ROAM_FAR = 128;
+	private static final float ROAM_SWING = 60F;
+	/** Within this of where it was making for, it has got there. */
+	private static final double ROAM_THERE = 4;
+	/** Held up this long, it climbs; this long, it gives up and turns back. */
+	private static final int ROAM_STUCK = 6;
+	private static final int ROAM_GIVE_UP = 100;
+	private static final int ROAM_CLIMB = 20;
 	/** Two seconds of the rider not moving their view, and it starts to drift round to the leader. */
 	private static final int LOOK_IDLE = 40;
 	/** A share of the way round to the leader each tick, and at most this many degrees a tick. */
@@ -376,6 +396,8 @@ public final class Rides {
 	 * it up into the air, and off an edge it holds its height rather than falling. Aloft or under
 	 * water, jump climbs and sneak sinks, and it settles back on its feet when it comes down
 	 * near the ground.
+	 *
+	 * <p>Left alone, it goes somewhere by itself: see {@link #roam}. Any key takes it back.
 	 */
 	static void wander(Tethers.Tether tether, ServerPlayer rider) {
 		Ride ride = tether.carriage;
@@ -389,13 +411,62 @@ public final class Rides {
 			ride.steered = true;
 			ride.velocity = Vec3.ZERO;
 			ride.aloft = ride.theme != null ? ride.theme.kind == Kind.FLYING : !rider.onGround() && !rider.isInLiquid();
+			// Off at once, the way they face: nobody has to know there are keys.
+			ride.idle = ROAM_IDLE;
+			ride.bound = null;
 		}
 		ride.warped = false;
 		Vec3 before = ride.at;
-		steer(level, ride, rider.getLastClientInput(), rider.getYRot());
+		Input input = rider.getLastClientInput();
+		boolean steering = input.forward() || input.backward() || input.left() || input.right() || input.jump() || input.shift();
+		if (steering) {
+			ride.idle = 0;
+			ride.bound = null;
+		} else if (ride.idle < ROAM_IDLE) {
+			ride.idle++;
+		}
+		if (steering || ride.idle < ROAM_IDLE) {
+			steer(level, ride, input, rider.getYRot());
+		} else {
+			Input roaming = roam(level, ride, rider);
+			steer(level, ride, roaming, heading(ride.at, ride.bound));
+			boolean held = ride.at.subtract(before).horizontalDistanceSqr() < 0.05 * 0.05;
+			ride.stuck = held ? ride.stuck + 1 : 0;
+			if (held && ride.stuck % ROAM_STUCK == 0) ride.climb = ROAM_CLIMB;
+		}
 		boolean standing = !ride.aloft && !fluid(level, ride.at);
 		if (standing) ride.lastStood = ride.at;
 		settle(ride, rider, theme(level, ride.at, standing, ride.aloft), before);
+	}
+
+	/**
+	 * The keys a wandering ride presses for itself: on toward somewhere a good way off, roughly
+	 * ahead, and somewhere else once there. Over what stops it rather than round, settling back
+	 * down after; up to the top of water; and back the way it came if it stays stuck.
+	 */
+	private static Input roam(ServerLevel level, Ride ride, ServerPlayer rider) {
+		boolean there = ride.bound != null && flat(ride.at, ride.bound) < ROAM_THERE;
+		if (ride.bound == null || there || ride.stuck >= ROAM_GIVE_UP) {
+			float from = ride.bound == null ? rider.getYRot() : ride.yaw;
+			if (ride.stuck >= ROAM_GIVE_UP) from += 180F;
+			float angle = (from + (rider.getRandom().nextFloat() * 2 - 1) * ROAM_SWING) * Mth.DEG_TO_RAD;
+			double reach = ROAM_NEAR + rider.getRandom().nextDouble() * (ROAM_FAR - ROAM_NEAR);
+			ride.bound = ride.at.add(-Mth.sin(angle) * reach, 0, Mth.cos(angle) * reach);
+			ride.stuck = 0;
+			ride.climb = 0;
+		}
+		boolean wet = fluid(level, ride.at);
+		boolean rising = ride.climb > 0 || (wet && fluid(level, ride.at.add(0, 1, 0)));
+		if (ride.climb > 0) ride.climb--;
+		return new Input(true, false, false, false, rising, ride.aloft && !rising && !wet, false);
+	}
+
+	private static float heading(Vec3 from, Vec3 to) {
+		return (float) (Mth.atan2(-(to.x - from.x), to.z - from.z) * Mth.RAD_TO_DEG);
+	}
+
+	private static double flat(Vec3 a, Vec3 b) {
+		return Math.hypot(a.x - b.x, a.z - b.z);
 	}
 
 	private static void steer(ServerLevel level, Ride ride, Input input, float viewYaw) {

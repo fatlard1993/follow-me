@@ -131,7 +131,7 @@ public final class Tethers {
 			return false;
 		}
 		replace(rider, new Tether(rider.getUUID(), null));
-		Main.say(rider, "Wandering - steer with your movement keys, jump to fly, sneak to land, /follow stop to get off");
+		Main.say(rider, "Wandering off somewhere - steer any time with your movement keys, /follow stop to get off");
 		return true;
 	}
 
