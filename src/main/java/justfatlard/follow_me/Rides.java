@@ -71,7 +71,10 @@ public final class Rides {
 		FLYING
 	}
 
-	/** What carries the rider, and how big. Scaled up where the creature is too small to sit on. */
+	/**
+	 * What carries the rider, and how big: scaled up where the creature is too small to sit on, and
+	 * never past {@link #MOUNT_WIDTH} by {@link #MOUNT_HEIGHT}, so none crowds the one leading.
+	 */
 	enum Theme {
 		HORSE(EntityTypes.HORSE, 1.0, Kind.GROUND),
 		HOGLIN(EntityTypes.HOGLIN, 1.0, Kind.GROUND),
@@ -160,6 +163,9 @@ public final class Rides {
 	 */
 	private static final SoundEvent POOF = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(Main.MOD_ID, "poof"));
 	private static final Set<UUID> live = ConcurrentHashMap.newKeySet();
+	/** The most room a creature takes, however small it is to sit on, in blocks. */
+	private static final double MOUNT_WIDTH = 1.2;
+	private static final double MOUNT_HEIGHT = 1.5;
 
 	/** Kept back along the trail: this, plus half again the creature's width, plus a spacing per place in line. */
 	private static final double FOLLOW_GAP = 4.5;
@@ -689,7 +695,7 @@ public final class Rides {
 		if (mob instanceof Bat bat) bat.setResting(false);
 		if (ride.theme == Theme.SLOOP) mob.setInvisible(true);
 		AttributeInstance scale = mob.getAttribute(Attributes.SCALE);
-		if (scale != null) scale.setBaseValue(ride.theme.scale);
+		if (scale != null) scale.setBaseValue(fitted(mob, ride.theme));
 		// Known before it is added: adding it is what fires the load event that clears strays.
 		live.add(mob.getUUID());
 		if (!level.addFreshEntity(mob)) {
@@ -775,6 +781,14 @@ public final class Rides {
 			follower.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20 * 15));
 		}
 		follower.resetFallDistance();
+	}
+
+	/** Its own scale, or less: as big as fits {@link #MOUNT_WIDTH} by {@link #MOUNT_HEIGHT} at most. */
+	private static double fitted(Mob mob, Theme theme) {
+		if (theme == Theme.SLOOP) return theme.scale;
+		// Read before scaling, so a baby's own smaller size counts.
+		double fits = Math.min(MOUNT_WIDTH / mob.getBbWidth(), MOUNT_HEIGHT / mob.getBbHeight());
+		return Math.min(theme.scale, fits);
 	}
 
 	/** Left behind by a crash or a logout mid-ride: nobody is on it, and it goes. */

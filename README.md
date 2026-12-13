@@ -15,6 +15,7 @@ The follower is sat on a creature that carries them along the leader's own trail
 - **Leaves things be.** Items, arrows, tridents and experience stay on the ground as a rider passes, for whoever is walking.
 - **Out of the way.** It keeps a few lengths behind the leader, never closer than most of that as the crow flies, so turning round does not walk you into it. It eases up to speed to catch up and slows to a stop when they stop, and keeps up with an elytra.
 - **A line, not a pile.** Several people following one leader keep a little further back each, in the order they started.
+- **Never in the way.** Every creature is kept to about a block wide and a block and a half tall, however big it is in the wild, so none crowds the one leading.
 
 A ride suits a small child well: once the offer is accepted, there is nothing to get wrong and nothing that can hurt them.
 

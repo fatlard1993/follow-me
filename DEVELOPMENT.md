@@ -24,4 +24,6 @@ Behind a leader at a Big Boats wheel, `integration/BigBoatsShips` reads her bloc
 
 `mixin/PlayerMixin` keeps sneaking from dismounting; `mixin/PickupMixin` keeps items, arrows, tridents and experience orbs from being picked up by a rider; Fabric's `ALLOW_DAMAGE` keeps rider and mount unhurt; mounts carry the `follow-me.ride` entity tag so any left behind by a crash are discarded when their chunk loads.
 
+Every mount's `SCALE` is its theme's, capped so it is no more than `MOUNT_WIDTH` by `MOUNT_HEIGHT` (read off the mob before scaling, so a baby's own size counts).
+
 A rider's attack click runs Pandorical's `/point` as them: `AttackBlockCallback` and `AttackEntityCallback` for a click on something in reach, and `mixin/PunchMixin` on `handlePunch`, the packet a client sends for a click at nothing.
