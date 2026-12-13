@@ -19,6 +19,10 @@ The follower is sat on a creature that carries them along the leader's own trail
 
 A ride suits a small child well: once the offer is accepted, there is nothing to get wrong and nothing that can hurt them.
 
+## Riding as
+
+`/follow as parrot`, `allay`, `bee` or `bat` has you ride as that small flier instead of on a creature: everybody else sees only the creature, wearing your name, flitting along the trail. It is the same ride in every other way, and you can switch at any time, on a ride or before one; the choice stays with you for every ride after. `/follow on` goes back to riding on a creature that suits the land. Each is a button in the Follow menu.
+
 ## Behind a ship
 
 With [Big Boats](https://github.com/fatlard1993/big-boats) installed, following somebody at the wheel of a ship puts you on a little ship of your own: a seven-block sloop with a mast and a sail, built of the same planks and sail cloth as hers, sailing in her wake and keeping clear of her stern. When she docks, or her captain lets go of the wheel, it goes back to a creature as usual.

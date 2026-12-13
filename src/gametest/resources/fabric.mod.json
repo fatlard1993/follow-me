@@ -10,7 +10,8 @@
 		"fabric-client-gametest": [
 			"justfatlard.follow_me.gametest.SmokeTest",
 			"justfatlard.follow_me.gametest.NoRidesAcrossTheSeal",
-			"justfatlard.follow_me.gametest.StopsMidRide"
+			"justfatlard.follow_me.gametest.StopsMidRide",
+			"justfatlard.follow_me.gametest.RidingAs"
 		]
 	},
 	"depends": {

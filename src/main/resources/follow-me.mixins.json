@@ -5,8 +5,11 @@
 	"compatibilityLevel": "JAVA_25",
 	"injectors": { "defaultRequire": 1 },
 	"mixins": [
+		"ChunkMapAccess",
 		"PickupMixin",
 		"PlayerMixin",
-		"PunchMixin"
+		"PunchMixin",
+		"ServerPlayerMixin",
+		"TrackedEntityAccess"
 	]
 }

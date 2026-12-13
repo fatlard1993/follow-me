@@ -6,6 +6,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import justfatlard.follow_me.integration.BigBoatsShips;
+import justfatlard.follow_me.mixin.ChunkMapAccess;
+import justfatlard.follow_me.mixin.TrackedEntityAccess;
 import justfatlard.pandorical.api.Capabilities;
 import justfatlard.pandorical.api.PandoricalApi;
 import justfatlard.pandorical.api.StructurePose;
@@ -75,7 +77,7 @@ public final class Rides {
 	 * What carries the rider, and how big: scaled up where the creature is too small to sit on, and
 	 * never past {@link #MOUNT_WIDTH} by {@link #MOUNT_HEIGHT}, so none crowds the one leading.
 	 */
-	enum Theme {
+	public enum Theme {
 		HORSE(EntityTypes.HORSE, 1.0, Kind.GROUND),
 		HOGLIN(EntityTypes.HOGLIN, 1.0, Kind.GROUND),
 		SKELETON_HORSE(EntityTypes.SKELETON_HORSE, 1.0, Kind.GROUND),
@@ -106,16 +108,37 @@ public final class Rides {
 		 * Behind a leader at the wheel of a Big Boats ship: a {@link Sloop} of their own. The creature
 		 * is only what the sloop is carried on, and nobody sees it.
 		 */
-		SLOOP(EntityTypes.ARMADILLO, 1.0, Kind.FLUID);
+		SLOOP(EntityTypes.ARMADILLO, 1.0, Kind.FLUID),
+		/** What a rider can choose to ride as rather than on: everywhere, their own size, with them out of sight. */
+		AS_PARROT(EntityTypes.PARROT, 1.0, Kind.FLYING, true),
+		AS_ALLAY(EntityTypes.ALLAY, 1.0, Kind.FLYING, true),
+		AS_BEE(EntityTypes.BEE, 1.0, Kind.FLYING, true),
+		AS_BAT(EntityTypes.BAT, 1.0, Kind.FLYING, true);
 
 		final EntityType<?> type;
 		final double scale;
 		final Kind kind;
+		/** The rider is drawn as this, not on it: see {@link Rides#ridingAs}. */
+		final boolean guise;
 
 		Theme(EntityType<?> type, double scale, Kind kind) {
+			this(type, scale, kind, false);
+		}
+
+		Theme(EntityType<?> type, double scale, Kind kind, boolean guise) {
 			this.type = type;
 			this.scale = scale;
 			this.kind = kind;
+			this.guise = guise;
+		}
+
+		/** What a player calls it, as in {@code /follow as parrot}. */
+		public String shortName() {
+			return name().substring("AS_".length()).toLowerCase(java.util.Locale.ROOT);
+		}
+
+		public static List<Theme> guises() {
+			return java.util.Arrays.stream(values()).filter(theme -> theme.guise).toList();
 		}
 
 		boolean baby() {
@@ -163,9 +186,15 @@ public final class Rides {
 	 */
 	private static final SoundEvent POOF = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(Main.MOD_ID, "poof"));
 	private static final Set<UUID> live = ConcurrentHashMap.newKeySet();
+	/** Riders drawn as their creature: nobody else is sent them, only it, wearing their name. */
+	private static final Set<UUID> unseen = ConcurrentHashMap.newKeySet();
+	/** On the player, kept with them across rides and restarts: the creature they ride as, by {@link Theme#shortName}. */
+	private static final String AS_TAG = "follow-me.as.";
 	/** The most room a creature takes, however small it is to sit on, in blocks. */
 	private static final double MOUNT_WIDTH = 1.2;
 	private static final double MOUNT_HEIGHT = 1.5;
+	/** Ridden as, a flier keeps this far up off the leader's trail, rather than scraping along it. */
+	private static final double HOVER = 0.5;
 
 	/** Kept back along the trail: this, plus half again the creature's width, plus a spacing per place in line. */
 	private static final double FOLLOW_GAP = 4.5;
@@ -205,6 +234,29 @@ public final class Rides {
 	private static final float VIEW_STEP = 2F;
 	/** A turn of the view bigger than the drift could account for is the rider looking around. */
 	private static final float LOOKING = 3F;
+
+	/** Riding as a creature, so drawn as nothing to anybody but themselves. */
+	public static boolean ridingAs(ServerPlayer player) {
+		return unseen.contains(player.getUUID());
+	}
+
+	/** The creature this player rides as, or null to ride on one that suits the land. */
+	static Theme chosen(ServerPlayer player) {
+		for (Theme theme : Theme.guises()) {
+			if (player.entityTags().contains(AS_TAG + theme.shortName())) return theme;
+		}
+		return null;
+	}
+
+	/** From now on, and on any ride under way, ride as this creature; null to ride on one again. */
+	static void choose(ServerPlayer player, Theme as) {
+		for (Theme theme : Theme.guises()) player.removeTag(AS_TAG + theme.shortName());
+		if (as != null) player.addTag(AS_TAG + as.shortName());
+	}
+
+	static String article(Theme theme) {
+		return "aeiou".indexOf(theme.shortName().charAt(0)) >= 0 ? "an" : "a";
+	}
 
 	public static boolean isMount(Entity entity) {
 		return live.contains(entity.getUUID()) || entity.entityTags().contains(TAG);
@@ -258,7 +310,10 @@ public final class Rides {
 	 * rider is seated.
 	 */
 	private static boolean settle(Ride ride, ServerPlayer follower, Theme wanted, Vec3 before) {
-		if (ride.theme == null || ride.warped) ride.theme = wanted;
+		Theme as = chosen(follower);
+		if (as != null) wanted = as;
+		// Chosen, not come across: taken up or put off at once.
+		if (ride.theme == null || ride.warped || wanted.guise || ride.theme.guise) ride.theme = wanted;
 		if (wanted != ride.theme) {
 			if (wanted != ride.pending) {
 				ride.pending = wanted;
@@ -282,7 +337,8 @@ public final class Rides {
 
 		ServerLevel level = follower.level();
 		double pathY = ride.theme == Theme.SLOOP ? ride.sea + 1 - ride.seat
-			: ride.theme.kind == Kind.GROUND ? floor(level, ride.at) : ride.at.y;
+			: ride.theme.kind == Kind.GROUND ? floor(level, ride.at)
+			: ride.theme.guise ? ride.at.y + HOVER : ride.at.y;
 		boolean fresh = ride.mount == null || ride.mount.isRemoved() || ride.ridden != ride.theme
 			|| ride.mount.level() != level;
 		if (fresh) {
@@ -694,6 +750,10 @@ public final class Rides {
 		if (mob instanceof AgeableMob young) young.setAge(ride.theme.baby() ? AgeableMob.BABY_START_AGE : 0);
 		if (mob instanceof Bat bat) bat.setResting(false);
 		if (ride.theme == Theme.SLOOP) mob.setInvisible(true);
+		if (ride.theme.guise) {
+			mob.setCustomName(follower.getDisplayName());
+			mob.setCustomNameVisible(true);
+		}
 		AttributeInstance scale = mob.getAttribute(Attributes.SCALE);
 		if (scale != null) scale.setBaseValue(fitted(mob, ride.theme));
 		// Known before it is added: adding it is what fires the load event that clears strays.
@@ -712,6 +772,7 @@ public final class Rides {
 		Theme oldTheme = ride.ridden;
 		ride.mount = mob;
 		ride.ridden = ride.theme;
+		unseen(follower, ride.theme.guise);
 		if (ride.theme == Theme.SLOOP) {
 			mob.positionRider(follower);
 			ride.seat = follower.getY() - mob.getY();
@@ -734,6 +795,7 @@ public final class Rides {
 		Theme ridden = ride.ridden;
 		ride.mount = null;
 		ride.ridden = null;
+		unseen(follower, false);
 		if (mount == null) return;
 		if (ridden == Theme.SLOOP) Sloop.despawn(mount);
 		live.remove(mount.getUUID());
@@ -752,6 +814,8 @@ public final class Rides {
 	static void release(Tethers.Tether tether, ServerPlayer follower, ServerPlayer leader) {
 		Ride ride = tether.carriage;
 		tether.carriage = null;
+		// Gone already, they are not there to be drawn either way.
+		if (follower == null) unseen.remove(tether.follower);
 		if (ride == null || follower == null) return;
 		discard(ride, follower);
 		if (follower.isRemoved()) return;
@@ -785,10 +849,23 @@ public final class Rides {
 
 	/** Its own scale, or less: as big as fits {@link #MOUNT_WIDTH} by {@link #MOUNT_HEIGHT} at most. */
 	private static double fitted(Mob mob, Theme theme) {
-		if (theme == Theme.SLOOP) return theme.scale;
+		if (theme.guise || theme == Theme.SLOOP) return theme.scale;
 		// Read before scaling, so a baby's own smaller size counts.
 		double fits = Math.min(MOUNT_WIDTH / mob.getBbWidth(), MOUNT_HEIGHT / mob.getBbHeight());
 		return Math.min(theme.scale, fits);
+	}
+
+	/**
+	 * Drawn to the rest of the server as nothing, or as themselves again. Tracking only asks
+	 * whether somebody may see them when one of them moves into a new section, so it is asked
+	 * again here, for everyone, at once.
+	 */
+	private static void unseen(ServerPlayer rider, boolean hidden) {
+		boolean changed = hidden ? unseen.add(rider.getUUID()) : unseen.remove(rider.getUUID());
+		if (!changed || rider.isRemoved()) return;
+		ServerLevel level = rider.level();
+		Object tracked = ((ChunkMapAccess) level.getChunkSource().chunkMap).followMe$entityMap().get(rider.getId());
+		if (tracked instanceof TrackedEntityAccess access) access.followMe$updatePlayers(level.players());
 	}
 
 	/** Left behind by a crash or a logout mid-ride: nobody is on it, and it goes. */

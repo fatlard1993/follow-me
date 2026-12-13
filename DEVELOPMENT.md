@@ -26,4 +26,6 @@ Behind a leader at a Big Boats wheel, `integration/BigBoatsShips` reads her bloc
 
 Every mount's `SCALE` is its theme's, capped so it is no more than `MOUNT_WIDTH` by `MOUNT_HEIGHT` (read off the mob before scaling, so a baby's own size counts).
 
+Riding as (`Theme.AS_*`, chosen with `/follow as`, kept as a `follow-me.as.<name>` tag on the player) overrides the land's theme and swaps at once. The mount wears the rider's name, and `mixin/ServerPlayerMixin` makes `broadcastToPlayer` false for everyone but the rider while they ride as it. Tracking only asks that again when an entity or player changes section, so `Rides.unseen` re-runs the rider's tracker through `mixin/ChunkMapAccess` and `mixin/TrackedEntityAccess` the moment it changes.
+
 A rider's attack click runs Pandorical's `/point` as them: `AttackBlockCallback` and `AttackEntityCallback` for a click on something in reach, and `mixin/PunchMixin` on `handlePunch`, the packet a client sends for a click at nothing.

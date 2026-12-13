@@ -14,7 +14,8 @@ import net.minecraft.commands.CommandPermissionLevels;
 /**
  * {@code /follow <player>} asks to ride along behind them, {@code /follow lead <player>} offers
  * them a ride behind you, {@code /follow nobody} puts you on a ride of your own to steer,
- * {@code /follow stop} ends any of them. {@code accept} and {@code deny}
+ * {@code /follow stop} ends any of them. {@code /follow as <creature>} rides as a small flier
+ * rather than on a creature, and {@code /follow on} rides on one again: before a ride or during it. {@code accept} and {@code deny}
  * answer an ask. {@code assign}, for ops, puts players behind a leader without asking.
  */
 public final class FollowCommands {
@@ -28,6 +29,13 @@ public final class FollowCommands {
 		dispatcher.register(Commands.literal("follow")
 			.then(Commands.literal("stop").executes(context -> {
 				Tethers.stop(context.getSource().getPlayerOrException());
+				return 1;
+			}))
+			.then(as())
+			.then(Commands.literal("on").executes(context -> {
+				ServerPlayer self = context.getSource().getPlayerOrException();
+				Rides.choose(self, null);
+				Main.say(self, "Riding on a creature that suits the land");
 				return 1;
 			}))
 			.then(Commands.literal("nobody").executes(context ->
@@ -46,6 +54,20 @@ public final class FollowCommands {
 						.executes(FollowCommands::assign))))
 			.then(Commands.argument("player", EntityArgument.player())
 				.executes(context -> pair(context, (self, other) -> Asks.send(self, other, Asks.Way.FOLLOW)))));
+	}
+
+	/** {@code /follow as <creature>}: one literal each, so each is a button of its own. */
+	private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> as() {
+		var as = Commands.literal("as");
+		for (Rides.Theme theme : Rides.Theme.guises()) {
+			as.then(Commands.literal(theme.shortName()).executes(context -> {
+				ServerPlayer self = context.getSource().getPlayerOrException();
+				Rides.choose(self, theme);
+				Main.say(self, "Riding as " + Rides.article(theme) + " " + theme.shortName() + " - /follow on to ride on a creature again");
+				return 1;
+			}));
+		}
+		return as;
 	}
 
 	private static int pair(CommandContext<CommandSourceStack> context, Pair action) throws CommandSyntaxException {
