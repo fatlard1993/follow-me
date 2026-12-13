@@ -93,7 +93,7 @@ Either way round, the one who did not ask is the one who answers: a follower agr
 
 The ask arrives in the notice tray with buttons to answer it, or as a clickable line in chat for a game that cannot draw the tray. It lapses after a minute. Asking again, either way, takes back the first ask.
 
-There is a **Follow** action menu too, with **Ride along** and **Give a ride** (picking who by face), **Wander**, and **Stop**.
+There is a **Follow** action menu too, with **Ride along** and **Give a ride** (picking who by face), **Wander**, **Stop**, **Ride on a creature**, and a **Ride as** button for each of the parrot, allay, bee and bat.
 
 ## Requirements
 
