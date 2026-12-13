@@ -4,6 +4,11 @@
     "Either way round, the one asked decides; an op can also put players behind a leader with /follow assign."
   ],
   "versions": {
+    "1.2.11": [
+      "A rider's attack click points, with Pandorical's pointing, at whatever they look at, rather than doing nothing.",
+      "Every creature ridden is kept to about a block wide and a block and a half tall, so a sniffer, camel or happy ghast no longer crowds the one leading.",
+      "/follow as parrot, allay, bee or bat rides as that small flier instead of on a creature, wearing your name, with you out of sight; /follow on rides on one again. Either, any time, on a ride or before one."
+    ],
     "1.2.10": [
       "Nobody rides along to or from someone waiting at the gate or in a sealed world, and a ride stops where it would carry somebody across into one."
     ],
