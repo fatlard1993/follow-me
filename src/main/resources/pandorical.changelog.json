@@ -4,6 +4,9 @@
     "Either way round, the one asked decides; an op can also put players behind a leader with /follow assign."
   ],
   "versions": {
+    "1.2.12": [
+      "A wandering ride left alone goes somewhere by itself, toward a spot a good way off and on to the next, over what is in its way; any movement key takes over, and a few seconds without one sets it off again."
+    ],
     "1.2.11": [
       "A rider's attack click points, with Pandorical's pointing, at whatever they look at, rather than doing nothing.",
       "Every creature ridden is kept to about a block wide and a block and a half tall, so a sniffer, camel or happy ghast no longer crowds the one leading.",
