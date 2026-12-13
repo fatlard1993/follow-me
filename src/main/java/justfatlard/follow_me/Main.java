@@ -70,10 +70,9 @@ public class Main implements ModInitializer {
 			!(entity instanceof ServerPlayer player && Tethers.carried(player)) && !Rides.isMount(entity)
 				&& !(source.getEntity() instanceof ServerPlayer attacker && Tethers.carried(attacker)));
 		// Hands off the world while riding: no swinging at things, no breaking blocks.
-		AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) ->
-			player instanceof ServerPlayer rider && Tethers.carried(rider) ? InteractionResult.FAIL : InteractionResult.PASS);
-		AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) ->
-			player instanceof ServerPlayer rider && Tethers.carried(rider) ? InteractionResult.FAIL : InteractionResult.PASS);
+		// The click points instead, at whatever it was aimed at.
+		AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> held(player));
+		AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> held(player));
 		UseItemCallback.EVENT.register((player, level, hand) -> {
 			if (!(player instanceof ServerPlayer rider && Tethers.carried(rider) && launches(player.getItemInHand(hand).getItem())))
 				return InteractionResult.PASS;
@@ -92,6 +91,12 @@ public class Main implements ModInitializer {
 
 		FollowConfig.menu();
 		LOGGER.info("Follow Me loaded");
+	}
+
+	private static InteractionResult held(net.minecraft.world.entity.player.Player player) {
+		if (!(player instanceof ServerPlayer rider && Tethers.carried(rider))) return InteractionResult.PASS;
+		Tethers.point(rider);
+		return InteractionResult.FAIL;
 	}
 
 	/** Throws or shoots something out into the world. */

@@ -148,6 +148,17 @@ public final class Tethers {
 		follower.stopUsingItem();
 	}
 
+	/**
+	 * A rider's main click, which can break and hit nothing, points instead: Pandorical's point,
+	 * outlining what they look at for everyone near. Its own cooldown keeps a held click from
+	 * pointing every tick.
+	 */
+	public static void point(ServerPlayer player) {
+		if (!carried(player)) return;
+		MinecraftServer server = player.level().getServer();
+		server.getCommands().performPrefixedCommand(player.createCommandSourceStack().withSuppressedOutput(), "point");
+	}
+
 	/** Stop following, and stop being followed: whichever this player is doing, both. */
 	public static void stop(ServerPlayer player) {
 		MinecraftServer server = player.level().getServer();
