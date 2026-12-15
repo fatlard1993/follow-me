@@ -8,7 +8,8 @@
     "justfatlard"
   ],
   "contact": {
-    "sources": "https://github.com/fatlard1993/follow-me"
+    "sources": "https://github.com/fatlard1993/follow-me",
+    "issues": "https://github.com/fatlard1993/follow-me/issues"
   },
   "license": "MIT",
   "icon": "assets/follow-me/icon.png",
