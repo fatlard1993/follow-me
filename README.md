@@ -89,7 +89,6 @@ Either way round, the one who did not ask is the one who answers: a follower agr
 - `/follow nobody` puts you on a ride of your own to steer (see above).
 - `/follow stop` gets you off, and stops anybody riding behind you. Either of you can end it at any time.
 - `/follow accept <player>` and `/follow deny <player>` answer.
-- `/follow assign <players> <leader>`, for ops, puts one or more players behind a leader without asking, wherever they are. A player already following somebody switches to the new leader without getting off. `nobody` as the leader puts them on rides of their own instead.
 
 The ask arrives in the notice tray with buttons to answer it, or as a clickable line in chat for a game that cannot draw the tray. It lapses after a minute. Asking again, either way, takes back the first ask.
 
@@ -102,6 +101,10 @@ There is a **Follow** action menu too, with **Ride along** and **Give a ride** (
 - Minecraft, Fabric Loader, Fabric API: the versions declared in this mod's `gradle.properties`.
 - [Pandorical](https://github.com/fatlard1993/pandorical) on the server. A client without it can still do all of it with `/follow`, and answers asks from chat.
 - Optional: [Big Boats](https://github.com/fatlard1993/big-boats), for following a ship on a sloop.
+
+### Putting players behind a leader
+
+`/follow assign <players> <leader>` puts one or more players behind a leader without asking, wherever they are. A player already following somebody switches to the new leader without getting off. `nobody` as the leader puts them on rides of their own instead.
 
 ### Pandorical
 
