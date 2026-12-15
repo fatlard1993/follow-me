@@ -63,7 +63,7 @@ public final class FollowCommands {
 			as.then(Commands.literal(theme.shortName()).executes(context -> {
 				ServerPlayer self = context.getSource().getPlayerOrException();
 				Rides.choose(self, theme);
-				Main.say(self, "Riding as " + Rides.article(theme) + " " + theme.shortName() + " - /follow on to ride on a creature again");
+				Main.say(self, "Riding as " + Rides.article(theme) + " " + theme.shortName() + "; /follow on to ride on a creature again");
 				return 1;
 			}));
 		}

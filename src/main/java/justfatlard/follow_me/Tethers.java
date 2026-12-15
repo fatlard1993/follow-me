@@ -85,7 +85,7 @@ public final class Tethers {
 		if (PandoricalApi.isClosed(follower)) return name(follower) + " can't ride along from where they are";
 		if (PandoricalApi.isClosed(leader)) return name(leader) + " can't be followed from where they are";
 		if (near && (follower.level() != leader.level() || follower.distanceTo(leader) > FollowConfig.leash())) {
-			return "Too far apart - stand within " + FollowConfig.leash() + " blocks first";
+			return "Too far apart: stand within " + FollowConfig.leash() + " blocks first";
 		}
 		// Round in a circle, everyone carrying everyone, nobody going anywhere.
 		for (UUID up = leader.getUUID(); up != null; up = leaderOf(up)) {
@@ -111,7 +111,7 @@ public final class Tethers {
 		Tether tether = new Tether(follower.getUUID(), leader.getUUID());
 		tether.lastLeader = leader.position();
 		replace(follower, tether);
-		Main.say(follower, "Riding along behind " + name(leader) + " - /follow stop to get off");
+		Main.say(follower, "Riding along behind " + name(leader) + "; /follow stop to get off");
 		Main.say(leader, name(follower) + " is riding along behind you");
 		return true;
 	}
@@ -127,11 +127,11 @@ public final class Tethers {
 		}
 		Tether previous = tethers.get(rider.getUUID());
 		if (previous != null && previous.wandering()) {
-			Main.say(rider, "Already wandering - /follow stop to get off");
+			Main.say(rider, "Already wandering; /follow stop to get off");
 			return false;
 		}
 		replace(rider, new Tether(rider.getUUID(), null));
-		Main.say(rider, "Wandering off somewhere - steer any time with your movement keys, /follow stop to get off");
+		Main.say(rider, "Wandering off somewhere: steer any time with your movement keys, /follow stop to get off");
 		return true;
 	}
 
