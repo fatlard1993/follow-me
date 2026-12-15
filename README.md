@@ -95,17 +95,19 @@ The ask arrives in the notice tray with buttons to answer it, or as a clickable 
 
 There is a **Follow** action menu too, with **Ride along** and **Give a ride** (picking who by face), **Wander**, **Stop**, **Ride on a creature**, and a **Ride as** button for each of the parrot, allay, bee and bat.
 
-## Requirements
+## For server owners
+
+### Installing
 
 - Minecraft, Fabric Loader, Fabric API: the versions declared in this mod's `gradle.properties`.
 - [Pandorical](https://github.com/fatlard1993/pandorical) on the server. A client without it can still do all of it with `/follow`, and answers asks from chat.
 - Optional: [Big Boats](https://github.com/fatlard1993/big-boats), for following a ship on a sloop.
 
-## Pandorical
+### Pandorical
 
 Pandorical is required on the server. The notice tray asks arrive in, the Follow action menu, the command help and the mod's page of the mod menu are all its. Following itself needs nothing on the client: the rides are ordinary creatures, so they work the same for a player without Pandorical.
 
-## Configuration
+### Configuration
 
 `config/follow-me.properties`, or the mod's page in the mod menu for ops:
 

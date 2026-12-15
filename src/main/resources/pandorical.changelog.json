@@ -3,6 +3,7 @@
     "Ask to follow another player, or ask them to follow you, and the follower rides along behind on a creature that suits the land: hands off, unhurtable, and never left behind.",
     "Either way round, the one asked decides; an op can also put players behind a leader with /follow assign."
   ],
+  "group": "Getting around",
   "versions": {
     "1.2.12": [
       "A wandering ride left alone goes somewhere by itself, toward a spot a good way off and on to the next, over what is in its way; any movement key takes over, and a few seconds without one sets it off again."
@@ -25,15 +26,13 @@
       "Builds against Fabric API 0.168.0 and Loader 0.20.1, the suite's pin."
     ],
     "1.2.6": [
-      "A smoke gametest, from the suite's shared setup: the mod loads, its mixins bind, a world comes up.",
       "A mod menu icon: steve walking ahead over the grass, alex riding a brown horse along behind him, hands off."
     ],
     "1.2.5": [
       "Wander wears a carrot on a stick, for steering your own ride, instead of the compass Spawn and every unpictured button wear."
     ],
     "1.2.4": [
-      "How long an ask stands is Pandorical's one setting for every mod's requests.",
-      "An older Pandorical no longer keeps this out of a server: asks stand 60 seconds until Pandorical has the shared setting."
+      "How long an ask stands is Pandorical's one setting for every mod's requests."
     ],
     "1.2.3": [
       "Describes itself in one short line of what it adds."
