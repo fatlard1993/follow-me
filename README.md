@@ -4,6 +4,8 @@
 
 Ask to follow another player, or ask them to follow you, and once they say yes the follower rides along behind the leader without touching a key, on a creature that suits the land underneath. For a long trip, a trip taken away from the keyboard, or a small child who would otherwise be left behind at the first hill.
 
+![A player walking across open grass with another riding along a few lengths behind on a small white mount](screenshots/riding-along.jpg)
+
 ## How it follows
 
 The follower is sat on a creature that carries them along the leader's own trail, not a straight line at them, so they go round the corner and up the stairs the way the leader did. As the land changes, the creature swaps for another, with a poof, and the rider is moved straight across from one to the next.
