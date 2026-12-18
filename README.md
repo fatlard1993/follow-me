@@ -100,13 +100,13 @@ There is a **Follow** action menu too, with **Ride along** and **Give a ride** (
 
 ### Installing
 
-- Minecraft, Fabric Loader, Fabric API: the versions declared in this mod's `gradle.properties`.
+- Minecraft, Fabric Loader, [Fabric API](https://modrinth.com/mod/fabric-api): the versions declared in this mod's `gradle.properties`.
 - [Pandorical](https://github.com/fatlard1993/pandorical) on the server. A client without it can still do all of it with `/follow`, and answers asks from chat.
 - Optional: [Big Boats](https://github.com/fatlard1993/big-boats), for following a ship on a sloop.
 
 ### Putting players behind a leader
 
-`/follow assign <players> <leader>` puts one or more players behind a leader without asking, wherever they are. A player already following somebody switches to the new leader without getting off. `nobody` as the leader puts them on rides of their own instead.
+`/follow assign <players> <leader>`, for ops, puts one or more players behind a leader without asking, wherever they are. A player already following somebody switches to the new leader without getting off. `nobody` as the leader puts them on rides of their own instead.
 
 ### Pandorical
 
