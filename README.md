@@ -1,6 +1,6 @@
 # Follow Me
 
-<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/follow-me"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Listed on ender index" height="20"></a>
+<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/follow-me"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Get it on ender index"></a>
 
 Ask to follow another player, or ask them to follow you, and once they say yes the follower rides along behind the leader without touching a key, on a creature that suits the land underneath. For a long trip, a trip taken away from the keyboard, or a small child who would otherwise be left behind at the first hill.
 
