@@ -2,6 +2,9 @@ package justfatlard.follow_me.integration;
 
 import java.util.Set;
 import justfatlard.follow_me.api.RideCreatures;
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.Version;
+import net.fabricmc.loader.api.VersionParsingException;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -16,8 +19,9 @@ import net.minecraft.world.level.biome.Biomes;
  * not there, and nothing here compiles against it. The biomes are each mod's own spawn and
  * worldgen lists, copied: keep them in step.
  *
- * <p>Not the baby ender dragon: a hatchling tames itself to the nearest player and grows on a
- * clock whether or not it has AI, and growing throws its rider off.
+ * <p>And the baby ender dragon's hatchlings in the End, and a baby one to ride as, once
+ * {@link #DRAGONS_HOLD_STILL}: before it, a hatchling grew on its clock with a rider on, and growing
+ * threw them off. Only a client with Pandorical draws one.
  */
 public final class SuiteCreatures implements RideCreatures {
 	@Override
@@ -37,9 +41,37 @@ public final class SuiteCreatures implements RideCreatures {
 		on(registry, bears, "brown_bear", Kind.GROUND,
 			Set.of(Biomes.OLD_GROWTH_PINE_TAIGA, Biomes.OLD_GROWTH_SPRUCE_TAIGA));
 
+		String dragons = "baby-ender-dragon-justfatlard";
+		if (atLeast(dragons, DRAGONS_HOLD_STILL)) {
+			Set<ResourceKey<Biome>> end = Set.of(Biomes.THE_END, Biomes.END_HIGHLANDS, Biomes.END_MIDLANDS,
+				Biomes.SMALL_END_ISLANDS, Biomes.END_BARRENS);
+			on(registry, dragons, "adolescent", Kind.GROUND, end);
+			on(registry, dragons, "young_adult", Kind.FLYING, end);
+			as(registry, dragons, "baby", "dragon", Kind.GROUND, "minecraft:dragon_egg");
+		}
+
 		// The warm ocean keeps its dolphin.
 		on(registry, "cobble-jaws-justfatlard", "shark", Kind.FLUID,
 			Set.of(Biomes.OCEAN, Biomes.DEEP_OCEAN, Biomes.LUKEWARM_OCEAN, Biomes.DEEP_LUKEWARM_OCEAN));
+	}
+
+	/** The first Baby Ender Dragon whose hatchlings neither grow nor imprint while ridden. */
+	private static final String DRAGONS_HOLD_STILL = "0.1.4";
+
+	private static boolean atLeast(String mod, String version) {
+		return FabricLoader.getInstance().getModContainer(mod).map(container -> {
+			try {
+				return container.getMetadata().getVersion().compareTo(Version.parse(version)) >= 0;
+			} catch (VersionParsingException e) {
+				return false;
+			}
+		}).orElse(false);
+	}
+
+	@SuppressWarnings("unchecked")
+	private static void as(Registry registry, String mod, String path, String name, Kind kind, String icon) {
+		BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.fromNamespaceAndPath(mod, path)).ifPresent(type ->
+			registry.rideAs(name, (EntityType<? extends Mob>) type, 1.0, kind, icon));
 	}
 
 	@SuppressWarnings("unchecked")

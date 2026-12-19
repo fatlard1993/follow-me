@@ -54,8 +54,9 @@ When these mods are installed, their creatures carry you where they live, ahead 
 | [Beets Bears](https://github.com/fatlard1993/beets-bears) | Forest, birch forest | Black bear |
 | | Old growth taiga | Brown bear |
 | [Cobble Jaws](https://github.com/fatlard1993/cobble-jaws) | Ocean, deep ocean, lukewarm oceans | Shark |
+| [Baby Ender Dragon](https://github.com/fatlard1993/baby-ender-dragon) 0.1.4 or later | The End | Adolescent dragon, or a young adult in the air |
 
-Each is cut down to a block and a bit across like everything else, giants included.
+Each is cut down to a block and a bit across like everything else, giants included. Baby Ender Dragon also adds a baby dragon to ride as, `/follow as dragon`. Only a game with Pandorical draws its dragons, so a player without it sees nothing where one rides.
 
 ## For mod makers
 
