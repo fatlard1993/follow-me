@@ -25,7 +25,8 @@ import net.minecraft.world.entity.EntityTypes;
  * {@code /follow as parrot} puts a rider on a parrot of its own size wearing their name, and nobody
  * else is sent the rider, who is small enough to see from the parrot and does not see it themselves;
  * {@code /follow on} puts them back on a creature that suits the land, seen again, at their own size.
- * Both mid-ride. Every creature ridden on stays within a block and a bit wide.
+ * Both mid-ride. Another mod's creatures, through the {@code follow-me} entrypoint, are ridden as
+ * and ridden on as Follow Me's own are. Every creature ridden on stays within a block and a bit wide.
  */
 public final class RidingAs implements FabricClientGameTest {
 	@Override
@@ -65,12 +66,32 @@ public final class RidingAs implements FabricClientGameTest {
 				boolean seesOwnParrot = session.context().computeOnClient(client ->
 					client.player.getVehicle() == null || !client.player.getVehicle().isInvisible());
 				if (seesOwnParrot) failed.add("riding as a parrot, the rider's own game still draws it");
-				session.onServer(s -> run(s, session.player(), "follow on"));
+				session.onServer(s -> {
+					run(s, session.player(), "follow choose");
+					if (!justfatlard.pandorical.api.PandoricalApi.dialogs().isOpen(session.player())) failed.add("/follow choose opens no dialog");
+					justfatlard.pandorical.api.PandoricalApi.dialogs().close(session.player());
+					run(s, session.player(), "follow as snowling");
+				});
+				session.waitTicks(5);
+				session.onServer(s -> {
+					Entity on = session.player().getVehicle();
+					if (on == null || on.getType() != EntityTypes.SNOW_GOLEM) failed.add("riding as another mod's snowling, the rider is on " + on);
+					run(s, session.player(), "follow on");
+					TestCreatures.mules = true;
+				});
+				// Scenery changes wait a second, so a ride does not flicker at a border.
+				session.waitTicks(30);
+				session.onServer(s -> {
+					Entity on = session.player().getVehicle();
+					if (on == null || on.getType() != EntityTypes.MULE) failed.add("where another mod's mule suits, the rider is on " + on);
+					TestCreatures.mules = false;
+				});
+				session.waitTicks(30);
 				session.waitTicks(5);
 				session.onServer(s -> {
 					ServerPlayer host = session.player();
 					Entity on = host.getVehicle();
-					if (on == null || on.getType() == EntityTypes.PARROT) failed.add("back on a creature, the rider is on " + on);
+					if (on == null || on.getType() == EntityTypes.PARROT || on.getType() == EntityTypes.MULE) failed.add("back on a creature, the rider is on " + on);
 					if (!host.broadcastToPlayer(lea.get())) failed.add("back on a creature, the rider is still hidden from Lea");
 					if (host.getScale() != 1F) failed.add("back on a creature, the rider is " + host.getScale() + " their size");
 				});

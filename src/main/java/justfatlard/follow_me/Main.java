@@ -41,27 +41,26 @@ public class Main implements ModInitializer {
 		Asks.register();
 
 		PandoricalApi.actionMenus().suggestMenu(MOD_ID + ":follow", "Follow", List.of(
-			ActionMenuApi.Button.runs("minecraft:saddle", "Ride along", "follow {player}"),
+			// Who, by face, then how to ride, before the ask goes.
+			ActionMenuApi.Button.runs("minecraft:saddle", "Ride along", "follow choose {player}"),
 			ActionMenuApi.Button.runs("minecraft:lead", "Give a ride", "follow lead {player}"),
-			// Riding your own creature, steering it yourself.
-			ActionMenuApi.Button.runs("minecraft:carrot_on_a_stick", "Wander", "follow nobody"),
-			ActionMenuApi.Button.runs("minecraft:barrier", "Stop", "follow stop"),
-			// Ridden on, or ridden as: the creature's own egg for each one to be.
-			ActionMenuApi.Button.runs("minecraft:horse_spawn_egg", "Ride on a creature", "follow on"),
-			ActionMenuApi.Button.runs("minecraft:parrot_spawn_egg", "Ride as a parrot", "follow as parrot"),
-			ActionMenuApi.Button.runs("minecraft:allay_spawn_egg", "Ride as an allay", "follow as allay"),
-			ActionMenuApi.Button.runs("minecraft:bee_spawn_egg", "Ride as a bee", "follow as bee"),
-			ActionMenuApi.Button.runs("minecraft:bat_spawn_egg", "Ride as a bat", "follow as bat")));
+			// Riding your own creature, steering it yourself: how to ride first.
+			ActionMenuApi.Button.runs("minecraft:carrot_on_a_stick", "Wander", "follow choose nobody"),
+			// Changed at any time, on a ride or before one.
+			ActionMenuApi.Button.runs("minecraft:parrot_spawn_egg", "How to ride", "follow choose"),
+			ActionMenuApi.Button.runs("minecraft:barrier", "Stop", "follow stop")));
 		PandoricalApi.commandHelp().describe("/follow <player>",
 			"Ask to ride along behind somebody on a creature that suits the land: hands off, and nothing can hurt you.");
 		PandoricalApi.commandHelp().describe("/follow lead <player>",
 			"Offer somebody a ride along behind you. They decide.");
 		PandoricalApi.commandHelp().describe("/follow nobody",
 			"Ride behind nobody: it wanders off somewhere on its own, or steer it yourself, jump to fly, sneak to land. Still a creature that suits the land, and still nothing can hurt you.");
-		PandoricalApi.commandHelp().describe("/follow as <parrot|allay|bee|bat>",
-			"Ride as a small flier instead of on a creature, any time, on a ride or before one: others see the creature wearing your name.");
+		PandoricalApi.commandHelp().describe("/follow as <creature>",
+			"Ride as a small creature instead of on one, any time, on a ride or before one: a parrot, a cat, a ghastling and more. Others see the creature wearing your name.");
 		PandoricalApi.commandHelp().describe("/follow on",
-			"Ride on a creature that suits the land again, rather than as a small flier.");
+			"Ride on a creature that suits the land again, rather than as one.");
+		PandoricalApi.commandHelp().describe("/follow choose",
+			"Pick how to ride, on a creature or as one, from a list with a picture of each.");
 		PandoricalApi.commandHelp().describe("/follow stop",
 			"Get off, and stop anybody riding along behind you.");
 		PandoricalApi.commandHelp().describe("/follow assign <players> <leader>",
