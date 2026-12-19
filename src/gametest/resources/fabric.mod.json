@@ -14,6 +14,9 @@
 			"justfatlard.follow_me.gametest.RidingAs",
 			"justfatlard.follow_me.gametest.WandersOnItsOwn",
 			"justfatlard.follow_me.gametest.Showcase"
+		],
+		"follow-me": [
+			"justfatlard.follow_me.gametest.TestCreatures"
 		]
 	},
 	"depends": {

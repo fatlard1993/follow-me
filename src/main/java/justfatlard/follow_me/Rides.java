@@ -5,6 +5,9 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import justfatlard.follow_me.api.RideCreatures;
+import justfatlard.follow_me.api.RideCreatures.Kind;
+import justfatlard.follow_me.api.RideCreatures.Where;
 import justfatlard.follow_me.integration.BigBoatsShips;
 import justfatlard.follow_me.mixin.ChunkMapAccess;
 import justfatlard.follow_me.mixin.EntityAccess;
@@ -12,10 +15,12 @@ import justfatlard.follow_me.mixin.TrackedEntityAccess;
 import justfatlard.pandorical.api.Capabilities;
 import justfatlard.pandorical.api.PandoricalApi;
 import justfatlard.pandorical.api.StructurePose;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.ClientboundPlayerRotationPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -67,86 +72,158 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 public final class Rides {
 	private Rides() {}
 
-	/** How a creature keeps to the trail. */
-	enum Kind {
-		/** Walks on whatever is under the trail. */
-		GROUND,
-		/** Swims or wades the trail as it is: water, lava. */
-		FLUID,
-		/** Flies the trail as it is, up ladders and off cliffs. */
-		FLYING
-	}
-
 	/**
 	 * What carries the rider, and how big: scaled up where the creature is too small to sit on, and
 	 * never past {@link #MOUNT_WIDTH} by {@link #MOUNT_HEIGHT}, so none crowds the one leading.
 	 */
-	public enum Theme {
-		HORSE(EntityTypes.HORSE, 1.0, Kind.GROUND),
-		HOGLIN(EntityTypes.HOGLIN, 1.0, Kind.GROUND),
-		SKELETON_HORSE(EntityTypes.SKELETON_HORSE, 1.0, Kind.GROUND),
-		AXOLOTL(EntityTypes.AXOLOTL, 3.5, Kind.GROUND),
-		SNIFFER(EntityTypes.SNIFFER, 1.0, Kind.GROUND),
-		MOOSHROOM(EntityTypes.MOOSHROOM, 1.3, Kind.GROUND),
-		CAMEL(EntityTypes.CAMEL, 1.0, Kind.GROUND),
-		ARMADILLO(EntityTypes.ARMADILLO, 4.0, Kind.GROUND),
-		POLAR_BEAR(EntityTypes.POLAR_BEAR, 1.0, Kind.GROUND),
-		GOAT(EntityTypes.GOAT, 2.0, Kind.GROUND),
-		LLAMA(EntityTypes.LLAMA, 1.2, Kind.GROUND),
-		PANDA(EntityTypes.PANDA, 1.2, Kind.GROUND),
-		PIG(EntityTypes.PIG, 1.8, Kind.GROUND),
-		FOX(EntityTypes.FOX, 2.5, Kind.GROUND),
-		WOLF(EntityTypes.WOLF, 2.2, Kind.GROUND),
-		FROG(EntityTypes.FROG, 3.0, Kind.GROUND),
-		TURTLE(EntityTypes.TURTLE, 3.0, Kind.GROUND),
-		STRIDER(EntityTypes.STRIDER, 1.5, Kind.FLUID),
-		NAUTILUS(EntityTypes.NAUTILUS, 1.6, Kind.FLUID),
-		HAPPY_GHAST(EntityTypes.HAPPY_GHAST, 1.0, Kind.FLYING),
-		BEE(EntityTypes.BEE, 4.0, Kind.FLYING),
-		PARROT(EntityTypes.PARROT, 4.0, Kind.FLYING),
-		ALLAY(EntityTypes.ALLAY, 3.5, Kind.FLYING),
-		BAT(EntityTypes.BAT, 4.0, Kind.FLYING),
+	public static final class Theme {
+		/** What other mods ride on, in the order found, and everything ridden as, by name. */
+		private static final List<Theme> ON = new java.util.ArrayList<>();
+		private static final java.util.Map<String, Theme> AS = new java.util.LinkedHashMap<>();
+		private static volatile boolean found;
+
+		static final Theme HORSE = new Theme(EntityTypes.HORSE, 1.0, Kind.GROUND);
+		static final Theme DONKEY = new Theme(EntityTypes.DONKEY, 1.0, Kind.GROUND);
+		static final Theme HOGLIN = new Theme(EntityTypes.HOGLIN, 1.0, Kind.GROUND);
+		static final Theme SKELETON_HORSE = new Theme(EntityTypes.SKELETON_HORSE, 1.0, Kind.GROUND);
+		static final Theme ZOMBIE_HORSE = new Theme(EntityTypes.ZOMBIE_HORSE, 1.0, Kind.GROUND);
+		static final Theme AXOLOTL = new Theme(EntityTypes.AXOLOTL, 3.5, Kind.GROUND);
+		static final Theme SNIFFER = new Theme(EntityTypes.SNIFFER, 1.0, Kind.GROUND);
+		static final Theme MOOSHROOM = new Theme(EntityTypes.MOOSHROOM, 1.3, Kind.GROUND);
+		static final Theme CAMEL = new Theme(EntityTypes.CAMEL, 1.0, Kind.GROUND);
+		static final Theme CAMEL_HUSK = new Theme(EntityTypes.CAMEL_HUSK, 1.0, Kind.GROUND);
+		static final Theme ARMADILLO = new Theme(EntityTypes.ARMADILLO, 4.0, Kind.GROUND);
+		static final Theme POLAR_BEAR = new Theme(EntityTypes.POLAR_BEAR, 1.0, Kind.GROUND);
+		static final Theme GOAT = new Theme(EntityTypes.GOAT, 2.0, Kind.GROUND);
+		static final Theme LLAMA = new Theme(EntityTypes.LLAMA, 1.2, Kind.GROUND);
+		static final Theme PANDA = new Theme(EntityTypes.PANDA, 1.2, Kind.GROUND);
+		static final Theme PIG = new Theme(EntityTypes.PIG, 1.8, Kind.GROUND);
+		static final Theme RABBIT = new Theme(EntityTypes.RABBIT, 4.0, Kind.GROUND);
+		static final Theme FOX = new Theme(EntityTypes.FOX, 2.5, Kind.GROUND);
+		static final Theme WOLF = new Theme(EntityTypes.WOLF, 2.2, Kind.GROUND);
+		static final Theme FROG = new Theme(EntityTypes.FROG, 3.0, Kind.GROUND);
+		static final Theme TURTLE = new Theme(EntityTypes.TURTLE, 3.0, Kind.GROUND);
+		static final Theme STRIDER = new Theme(EntityTypes.STRIDER, 1.5, Kind.FLUID);
+		static final Theme NAUTILUS = new Theme(EntityTypes.NAUTILUS, 1.6, Kind.FLUID);
+		static final Theme DOLPHIN = new Theme(EntityTypes.DOLPHIN, 1.3, Kind.FLUID);
+		static final Theme HAPPY_GHAST = new Theme(EntityTypes.HAPPY_GHAST, 1.0, Kind.FLYING);
+		static final Theme BEE = new Theme(EntityTypes.BEE, 4.0, Kind.FLYING);
+		static final Theme PARROT = new Theme(EntityTypes.PARROT, 4.0, Kind.FLYING);
+		static final Theme ALLAY = new Theme(EntityTypes.ALLAY, 3.5, Kind.FLYING);
+		static final Theme BAT = new Theme(EntityTypes.BAT, 4.0, Kind.FLYING);
 		/** A baby happy ghast, grown a little: what flies anywhere nothing else suits. */
-		GHASTLING(EntityTypes.HAPPY_GHAST, 2.0, Kind.FLYING),
+		static final Theme GHASTLING = new Theme(EntityTypes.HAPPY_GHAST, 2.0, Kind.FLYING, true, null, null, null);
 		/**
 		 * Behind a leader at the wheel of a Big Boats ship: a {@link Sloop} of their own. The creature
 		 * is only what the sloop is carried on, and nobody sees it.
 		 */
-		SLOOP(EntityTypes.ARMADILLO, 1.0, Kind.FLUID),
-		/** What a rider can choose to ride as rather than on: everywhere, their own size, with them out of sight. */
-		AS_PARROT(EntityTypes.PARROT, 1.0, Kind.FLYING, true),
-		AS_ALLAY(EntityTypes.ALLAY, 1.0, Kind.FLYING, true),
-		AS_BEE(EntityTypes.BEE, 1.0, Kind.FLYING, true),
-		AS_BAT(EntityTypes.BAT, 1.0, Kind.FLYING, true);
+		static final Theme SLOOP = new Theme(EntityTypes.ARMADILLO, 1.0, Kind.FLUID);
+
+		static {
+			// What a rider can choose to ride as rather than on: their own size, with them out of sight.
+			as("parrot", EntityTypes.PARROT, Kind.FLYING, false);
+			as("allay", EntityTypes.ALLAY, Kind.FLYING, false);
+			as("bee", EntityTypes.BEE, Kind.FLYING, false);
+			as("bat", EntityTypes.BAT, Kind.FLYING, false);
+			as("chicken", EntityTypes.CHICKEN, Kind.FLYING, false);
+			as("ghastling", EntityTypes.HAPPY_GHAST, Kind.FLYING, true);
+			as("cat", EntityTypes.CAT, Kind.GROUND, false);
+			as("fox", EntityTypes.FOX, Kind.GROUND, false);
+			as("rabbit", EntityTypes.RABBIT, Kind.GROUND, false);
+			as("frog", EntityTypes.FROG, Kind.GROUND, false);
+		}
 
 		final EntityType<?> type;
 		final double scale;
 		final Kind kind;
+		final boolean baby;
+		/** What a player calls it, as in {@code /follow as parrot}; null for one ridden on. */
+		final String name;
+		final String icon;
+		/** Where another mod's creature to ride on suits; null for Follow Me's own. */
+		final Where where;
 		/** The rider is drawn as this, not on it: see {@link Rides#ridingAs}. */
 		final boolean guise;
 
-		Theme(EntityType<?> type, double scale, Kind kind) {
-			this(type, scale, kind, false);
+		private Theme(EntityType<?> type, double scale, Kind kind) {
+			this(type, scale, kind, false, null, null, null);
 		}
 
-		Theme(EntityType<?> type, double scale, Kind kind, boolean guise) {
+		private Theme(EntityType<?> type, double scale, Kind kind, boolean baby, String name, String icon, Where where) {
 			this.type = type;
 			this.scale = scale;
 			this.kind = kind;
-			this.guise = guise;
+			this.baby = baby;
+			this.name = name;
+			this.icon = icon;
+			this.where = where;
+			this.guise = name != null;
+		}
+
+		private static void as(String name, EntityType<?> type, Kind kind, boolean baby) {
+			String egg = BuiltInRegistries.ENTITY_TYPE.getKey(type).withSuffix("_spawn_egg").toString();
+			AS.put(name, new Theme(type, 1.0, kind, baby, name, egg, null));
 		}
 
 		/** What a player calls it, as in {@code /follow as parrot}. */
 		public String shortName() {
-			return name().substring("AS_".length()).toLowerCase(java.util.Locale.ROOT);
+			return name;
 		}
 
+		/** Every creature to ride as, Follow Me's own first, then other mods' in the order found. */
 		public static List<Theme> guises() {
-			return java.util.Arrays.stream(values()).filter(theme -> theme.guise).toList();
+			find();
+			return List.copyOf(AS.values());
+		}
+
+		static Theme guise(String name) {
+			find();
+			return AS.get(name);
+		}
+
+		/** Other mods' creatures to ride on, in the order found. */
+		static List<Theme> modded() {
+			find();
+			return ON;
 		}
 
 		boolean baby() {
-			return this == GHASTLING;
+			return baby;
+		}
+
+		@Override
+		public String toString() {
+			return name != null ? "as " + name : BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
+		}
+
+		/** Every mod's {@link RideCreatures}, asked once, the first time anything needs them. */
+		private static synchronized void find() {
+			if (found) return;
+			for (var entry : FabricLoader.getInstance().getEntrypointContainers(RideCreatures.ENTRYPOINT, RideCreatures.class)) {
+				String mod = entry.getProvider().getMetadata().getId();
+				try {
+					entry.getEntrypoint().register(new RideCreatures.Registry() {
+						@Override
+						public void rideOn(EntityType<? extends Mob> type, double scale, Kind kind, Where where) {
+							ON.add(new Theme(type, scale, kind, false, null, null, java.util.Objects.requireNonNull(where)));
+						}
+
+						@Override
+						public void rideAs(String name, EntityType<? extends Mob> type, double scale, Kind kind, String icon) {
+							if (!name.matches("[a-z0-9_]+")) {
+								Main.LOGGER.warn("[{}] {} offers to ride as '{}', which is not one lowercase word; left out", Main.MOD_ID, mod, name);
+							} else if (AS.containsKey(name)) {
+								Main.LOGGER.warn("[{}] {} offers to ride as '{}', which is taken; left out", Main.MOD_ID, mod, name);
+							} else {
+								AS.put(name, new Theme(type, scale, kind, false, name, icon, null));
+							}
+						}
+					});
+				} catch (RuntimeException | LinkageError e) {
+					Main.LOGGER.error("[{}] {}'s creatures could not be loaded and are left out", Main.MOD_ID, mod, e);
+				}
+			}
+			found = true;
 		}
 	}
 
@@ -274,15 +351,17 @@ public final class Rides {
 
 	/** The creature this player rides as, or null to ride on one that suits the land. */
 	static Theme chosen(ServerPlayer player) {
-		for (Theme theme : Theme.guises()) {
-			if (player.entityTags().contains(AS_TAG + theme.shortName())) return theme;
+		for (String tag : player.entityTags()) {
+			if (tag.startsWith(AS_TAG)) return Theme.guise(tag.substring(AS_TAG.length()));
 		}
 		return null;
 	}
 
 	/** From now on, and on any ride under way, ride as this creature; null to ride on one again. */
 	static void choose(ServerPlayer player, Theme as) {
-		for (Theme theme : Theme.guises()) player.removeTag(AS_TAG + theme.shortName());
+		for (String tag : List.copyOf(player.entityTags())) {
+			if (tag.startsWith(AS_TAG)) player.removeTag(tag);
+		}
 		if (as != null) player.addTag(AS_TAG + as.shortName());
 	}
 
@@ -990,11 +1069,17 @@ public final class Rides {
 	 */
 	static Theme theme(ServerLevel level, Vec3 at, boolean standable, boolean aloft) {
 		BlockPos pos = BlockPos.containing(at);
+		if (!level.getFluidState(pos).isEmpty()) {
+			Theme theirs = modded(level, pos, Kind.FLUID);
+			if (theirs != null) return theirs;
+		}
 		if (level.getFluidState(pos).is(FluidTags.LAVA)) return Theme.STRIDER;
-		if (level.getFluidState(pos).is(FluidTags.WATER)) return Theme.NAUTILUS;
+		if (level.getFluidState(pos).is(FluidTags.WATER)) return swimming(level, pos);
 		if (aloft || (!standable && overDrop(level, pos))) return flying(level, pos);
 		if (level.getFluidState(pos.below()).is(FluidTags.LAVA)) return Theme.STRIDER;
-		if (!standable && level.getFluidState(pos.below()).is(FluidTags.WATER)) return Theme.NAUTILUS;
+		if (!standable && level.getFluidState(pos.below()).is(FluidTags.WATER)) return swimming(level, pos.below());
+		Theme theirs = modded(level, pos, Kind.GROUND);
+		if (theirs != null) return theirs;
 
 		Holder<Biome> biome = level.getBiome(pos);
 		if (biome.is(BiomeTags.IS_NETHER)) {
@@ -1008,13 +1093,15 @@ public final class Rides {
 		if (biome.is(Biomes.DRIPSTONE_CAVES) || biome.is(Biomes.DEEP_DARK) || underground(level, pos)) return Theme.SNIFFER;
 
 		if (biome.is(Biomes.MUSHROOM_FIELDS)) return Theme.MOOSHROOM;
-		if (biome.is(Biomes.DESERT)) return Theme.CAMEL;
+		if (biome.is(Biomes.DESERT)) return level.isDarkOutside() ? Theme.CAMEL_HUSK : Theme.CAMEL;
 		if (biome.is(BiomeTags.IS_BADLANDS)) return Theme.ARMADILLO;
 		if (biome.is(Biomes.CHERRY_GROVE)) return Theme.PIG;
 		if (biome.value().coldEnoughToSnow(pos, level.getSeaLevel())) return Theme.POLAR_BEAR;
 		if (biome.is(BiomeTags.IS_JUNGLE)) return Theme.PANDA;
 		if (biome.is(Biomes.SWAMP) || biome.is(Biomes.MANGROVE_SWAMP)) return Theme.FROG;
-		if (biome.is(Biomes.PALE_GARDEN)) return Theme.SKELETON_HORSE;
+		if (biome.is(Biomes.PALE_GARDEN)) return Theme.ZOMBIE_HORSE;
+		if (biome.is(Biomes.FLOWER_FOREST)) return Theme.RABBIT;
+		if (biome.is(Biomes.MEADOW) || biome.is(Biomes.SUNFLOWER_PLAINS)) return Theme.DONKEY;
 		if (biome.is(Biomes.DARK_FOREST)) return Theme.WOLF;
 		if (biome.is(BiomeTags.IS_TAIGA)) return Theme.FOX;
 		if (biome.is(BiomeTags.IS_BEACH)) return Theme.TURTLE;
@@ -1025,6 +1112,8 @@ public final class Rides {
 
 	/** Something that flies, and suits where it flies. */
 	private static Theme flying(ServerLevel level, BlockPos pos) {
+		Theme theirs = modded(level, pos, Kind.FLYING);
+		if (theirs != null) return theirs;
 		Holder<Biome> biome = level.getBiome(pos);
 		if (biome.is(BiomeTags.IS_NETHER) || biome.is(BiomeTags.IS_END)) return Theme.HAPPY_GHAST;
 		if (biome.is(Biomes.LUSH_CAVES) || biome.is(Biomes.DRIPSTONE_CAVES) || biome.is(Biomes.DEEP_DARK)
@@ -1035,6 +1124,29 @@ public final class Rides {
 		if (biome.value().coldEnoughToSnow(pos, level.getSeaLevel()) || biome.is(BiomeTags.IS_MOUNTAIN)
 			|| windswept(biome)) return Theme.ALLAY;
 		return Theme.GHASTLING;
+	}
+
+	/** Something that swims: a dolphin in warm seas, a nautilus anywhere else. */
+	private static Theme swimming(ServerLevel level, BlockPos pos) {
+		Holder<Biome> biome = level.getBiome(pos);
+		return biome.is(Biomes.WARM_OCEAN) || biome.is(Biomes.LUKEWARM_OCEAN) || biome.is(Biomes.DEEP_LUKEWARM_OCEAN)
+			? Theme.DOLPHIN : Theme.NAUTILUS;
+	}
+
+	private static final Set<Theme> threw = ConcurrentHashMap.newKeySet();
+
+	/** The first of other mods' creatures of this kind that suits the place, or null. */
+	private static Theme modded(ServerLevel level, BlockPos pos, Kind kind) {
+		for (Theme theme : Theme.modded()) {
+			if (theme.kind != kind) continue;
+			try {
+				if (theme.where.suits(level, pos)) return theme;
+			} catch (RuntimeException e) {
+				// Asked every tick: said once, not every tick of every ride.
+				if (threw.add(theme)) Main.LOGGER.warn("[{}] asking whether {} suits {} threw", Main.MOD_ID, theme, pos, e);
+			}
+		}
+		return null;
 	}
 
 	private static boolean windswept(Holder<Biome> biome) {
