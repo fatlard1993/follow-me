@@ -1013,8 +1013,11 @@ public final class Rides {
 	/** Its own scale, or less: as big as fits {@link #MOUNT_WIDTH} by {@link #MOUNT_HEIGHT} at most. */
 	private static double fitted(Mob mob, Theme theme) {
 		if (theme.guise || theme == Theme.SLOOP) return theme.scale;
-		// Read before scaling, so a baby's own smaller size counts.
-		double fits = Math.min(MOUNT_WIDTH / mob.getBbWidth(), MOUNT_HEIGHT / mob.getBbHeight());
+		// Against its type's size, a baby's smaller: a creature whose own scale attribute makes it a
+		// giant has that replaced here, not counted twice.
+		var own = mob.getType().getDimensions();
+		double age = mob.isBaby() ? mob.getAgeScale() : 1;
+		double fits = Math.min(MOUNT_WIDTH / (own.width() * age), MOUNT_HEIGHT / (own.height() * age));
 		return Math.min(theme.scale, fits);
 	}
 

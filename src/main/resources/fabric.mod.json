@@ -17,6 +17,9 @@
   "entrypoints": {
     "main": [
       "justfatlard.follow_me.Main"
+    ],
+    "follow-me": [
+      "justfatlard.follow_me.integration.SuiteCreatures"
     ]
   },
   "mixins": [

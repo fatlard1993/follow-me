@@ -40,6 +40,23 @@ When the leader glides, flies or climbs, or crosses a drop, the ride takes to th
 | Snow, mountains, windswept hills | Giant allay |
 | Anywhere else | Baby happy ghast |
 
+## With the rest of the suite
+
+When these mods are installed, their creatures carry you where they live, ahead of the tables above:
+
+| Mod | Where | Ride |
+|---|---|---|
+| [Stone Giants](https://github.com/fatlard1993/stone-giants) | Meadow, windswept forest | Mossy giant |
+| | Windswept hills | Crag giant |
+| | Stony peaks | Peak giant |
+| | Stony shore | Shore giant |
+| | Frozen and jagged peaks, snowy slopes, grove | Frost giant |
+| [Beets Bears](https://github.com/fatlard1993/beets-bears) | Forest, birch forest | Black bear |
+| | Old growth taiga | Brown bear |
+| [Cobble Jaws](https://github.com/fatlard1993/cobble-jaws) | Ocean, deep ocean, lukewarm oceans | Shark |
+
+Each is cut down to a block and a bit across like everything else, giants included.
+
 ## For mod makers
 
 Another mod adds creatures through the `follow-me` entrypoint. It compiles against `RideCreatures`, and still runs without Follow Me installed:
