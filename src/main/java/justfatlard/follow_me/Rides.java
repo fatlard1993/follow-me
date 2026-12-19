@@ -7,6 +7,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import justfatlard.follow_me.integration.BigBoatsShips;
 import justfatlard.follow_me.mixin.ChunkMapAccess;
+import justfatlard.follow_me.mixin.EntityAccess;
 import justfatlard.follow_me.mixin.TrackedEntityAccess;
 import justfatlard.pandorical.api.Capabilities;
 import justfatlard.pandorical.api.PandoricalApi;
@@ -16,6 +17,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundPlayerRotationPacket;
+import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -35,6 +38,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.entity.player.Input;
@@ -203,6 +207,14 @@ public final class Rides {
 	private static final double MOUNT_HEIGHT = 1.5;
 	/** Ridden as, a flier keeps this far up off the leader's trail, rather than scraping along it. */
 	private static final double HOVER = 0.5;
+	/**
+	 * Ridden as, the rider shrinks to this share of their size, so their view sits on the creature's
+	 * back rather than a player's height above it. Transient: nothing of it outlives the ride.
+	 */
+	private static final AttributeModifier GUISE_SIZE = new AttributeModifier(
+		Identifier.fromNamespaceAndPath(Main.MOD_ID, "riding_as"), 0.15 - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+	/** The bit in an entity's shared flags that draws it as nothing. */
+	private static final int INVISIBLE = 1 << 5;
 
 	/** Kept back along the trail: this, plus half again the creature's width, plus a spacing per place in line. */
 	private static final double FOLLOW_GAP = 4.5;
@@ -383,6 +395,7 @@ public final class Rides {
 			ride.seat = follower.getY() - mount.getY();
 		}
 		if (ride.ridden == Theme.SLOOP) Sloop.move(mount, sloopPose(ride));
+		if (ride.ridden.guise) hideFromRider(mount, follower);
 
 		follower.setAirSupply(follower.getMaxAirSupply());
 		follower.clearFire();
@@ -843,7 +856,7 @@ public final class Rides {
 		Theme oldTheme = ride.ridden;
 		ride.mount = mob;
 		ride.ridden = ride.theme;
-		unseen(follower, ride.theme.guise);
+		guise(follower, ride.theme.guise);
 		if (ride.theme == Theme.SLOOP) {
 			mob.positionRider(follower);
 			ride.seat = follower.getY() - mob.getY();
@@ -866,7 +879,7 @@ public final class Rides {
 		Theme ridden = ride.ridden;
 		ride.mount = null;
 		ride.ridden = null;
-		unseen(follower, false);
+		guise(follower, false);
 		if (mount == null) return;
 		if (ridden == Theme.SLOOP) Sloop.despawn(mount);
 		live.remove(mount.getUUID());
@@ -924,6 +937,30 @@ public final class Rides {
 		// Read before scaling, so a baby's own smaller size counts.
 		double fits = Math.min(MOUNT_WIDTH / mob.getBbWidth(), MOUNT_HEIGHT / mob.getBbHeight());
 		return Math.min(theme.scale, fits);
+	}
+
+	/**
+	 * Riding as a creature, or as themselves again: hidden from everybody else, and small enough that
+	 * their own view is from the creature, not from on top of it.
+	 */
+	private static void guise(ServerPlayer rider, boolean as) {
+		unseen(rider, as);
+		AttributeInstance size = rider.getAttribute(Attributes.SCALE);
+		if (size == null) return;
+		if (as) size.addOrUpdateTransientModifier(GUISE_SIZE);
+		else size.removeModifier(GUISE_SIZE.id());
+	}
+
+	/**
+	 * The creature drawn as nothing to the one riding as it, and to them alone: it is their body, and
+	 * a view from inside it sees none of it. Sent every tick, as the creature's own flags may be sent
+	 * after it, and the first may arrive before the creature does.
+	 */
+	private static void hideFromRider(Mob mount, ServerPlayer rider) {
+		var flags = EntityAccess.followMe$sharedFlags();
+		byte hidden = (byte) (mount.getEntityData().get(flags) | INVISIBLE);
+		rider.connection.send(new ClientboundSetEntityDataPacket(mount.getId(),
+			List.of(SynchedEntityData.DataValue.create(flags, hidden))));
 	}
 
 	/**

@@ -19,7 +19,7 @@ A ride suits a small child well: once the offer is accepted, there is nothing to
 
 ## Riding as
 
-`/follow as parrot`, `allay`, `bee` or `bat` has you ride as that small flier instead of on a creature: everybody else sees only the creature, wearing your name, flitting along the trail. It is the same ride in every other way, and you can switch at any time, on a ride or before one; the choice stays with you for every ride after. `/follow on` goes back to riding on a creature that suits the land. Each is a button in the Follow menu.
+`/follow as parrot`, `allay`, `bee` or `bat` has you ride as that small flier instead of on a creature: everybody else sees only the creature, wearing your name, flitting along the trail. You see from it: your view sits low on the creature, and you see none of it, as you see none of yourself. It is the same ride in every other way, and you can switch at any time, on a ride or before one; the choice stays with you for every ride after. `/follow on` goes back to riding on a creature that suits the land. Each is a button in the Follow menu.
 
 ## Behind a ship
 

@@ -23,8 +23,9 @@ import net.minecraft.world.entity.EntityTypes;
 
 /**
  * {@code /follow as parrot} puts a rider on a parrot of its own size wearing their name, and nobody
- * else is sent the rider; {@code /follow on} puts them back on a creature that suits the land, seen
- * again. Both mid-ride. Every creature ridden on stays within a block and a bit wide.
+ * else is sent the rider, who is small enough to see from the parrot and does not see it themselves;
+ * {@code /follow on} puts them back on a creature that suits the land, seen again, at their own size.
+ * Both mid-ride. Every creature ridden on stays within a block and a bit wide.
  */
 public final class RidingAs implements FabricClientGameTest {
 	@Override
@@ -59,14 +60,19 @@ public final class RidingAs implements FabricClientGameTest {
 					}
 					if (host.broadcastToPlayer(lea.get())) failed.add("riding as a parrot, Lea is still sent the rider");
 					if (!host.broadcastToPlayer(host)) failed.add("riding as a parrot, the rider is hidden from themselves");
-					run(s, host, "follow on");
+					if (host.getScale() > 0.5F) failed.add("riding as a parrot, the rider is still " + host.getScale() + " their size");
 				});
+				boolean seesOwnParrot = session.context().computeOnClient(client ->
+					client.player.getVehicle() == null || !client.player.getVehicle().isInvisible());
+				if (seesOwnParrot) failed.add("riding as a parrot, the rider's own game still draws it");
+				session.onServer(s -> run(s, session.player(), "follow on"));
 				session.waitTicks(5);
 				session.onServer(s -> {
 					ServerPlayer host = session.player();
 					Entity on = host.getVehicle();
 					if (on == null || on.getType() == EntityTypes.PARROT) failed.add("back on a creature, the rider is on " + on);
 					if (!host.broadcastToPlayer(lea.get())) failed.add("back on a creature, the rider is still hidden from Lea");
+					if (host.getScale() != 1F) failed.add("back on a creature, the rider is " + host.getScale() + " their size");
 				});
 			} finally {
 				session.onServer(s -> {
