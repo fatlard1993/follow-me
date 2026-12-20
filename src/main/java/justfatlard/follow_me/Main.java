@@ -54,7 +54,7 @@ public class Main implements ModInitializer {
 		PandoricalApi.commandHelp().describe("/follow lead <player>",
 			"Offer somebody a ride along behind you. They decide.");
 		PandoricalApi.commandHelp().describe("/follow nobody",
-			"Ride behind nobody: it wanders off somewhere on its own, or steer it yourself, jump to fly, sneak to land. Still a creature that suits the land, and still nothing can hurt you.");
+			"Ops: ride behind nobody. It wanders off somewhere on its own, or steer it yourself, jump to fly, sneak to land. Still a creature that suits the land, and still nothing can hurt you.");
 		PandoricalApi.commandHelp().describe("/follow as <creature>",
 			"Ride as a small creature instead of on one, any time, on a ride or before one: a parrot, a cat, a ghastling and more. Others see the creature wearing your name.");
 		PandoricalApi.commandHelp().describe("/follow on",

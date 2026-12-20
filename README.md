@@ -12,7 +12,7 @@ Ask to follow another player, or ask them to follow you, and once they say yes t
 - **Guaranteed safe.** Neither the creature nor its rider can be hurt, drown or burn, and no mob targets a rider.
 - **Never left behind.** Fall far behind and the ride skips ahead along the trail; it meets the follower through a portal, catches up with a leader who teleports, and waits for one who dies.
 - **Riding as.** `/follow as parrot`, `cat`, `ghastling` and more has you ride as a small creature instead of on one, seeing from it. `/follow choose` picks from a list with a picture of each.
-- **Behind nobody.** `/follow nobody` puts you on a ride with nobody to follow, that goes somewhere by itself until you take over with the movement keys.
+- **Behind nobody.** For ops, `/follow nobody` is a ride with nobody to follow, that goes somewhere by itself until you take over with the movement keys. An op can put anybody on one with `/follow assign`.
 - **Behind a ship.** With [Big Boats](https://github.com/fatlard1993/big-boats) installed, following somebody at the wheel of a ship puts you on a little ship of your own.
 
 ## Asking
@@ -21,18 +21,18 @@ Either way round, the one who did not ask is the one who answers: a follower agr
 
 - `/follow <player>` asks if you can ride along behind them.
 - `/follow lead <player>` offers them a ride along behind you.
-- `/follow nobody` puts you on a ride of your own to steer (see above).
+- `/follow nobody`, for ops, puts you on a ride of your own to steer (see above).
 - `/follow stop` gets you off, and stops anybody riding behind you. Either of you can end it at any time.
 - `/follow accept <player>` and `/follow deny <player>` answer.
 
 The ask arrives in the notice tray with buttons to answer it, or as a clickable line in chat for a game that cannot draw the tray. It lapses after a minute. Asking again, either way, takes back the first ask.
 
-There is a **Follow** action menu too. **Ride along** picks who by face and then how to ride, on a creature or as one, before the ask goes; **Wander** asks how before you set off; **Give a ride** picks who; **How to ride** changes it at any time; and **Stop**.
+There is a **Follow** action menu too. **Ride along** picks who by face and then how to ride, on a creature or as one, before the ask goes; **Wander**, for ops, asks how before you set off; **Give a ride** picks who; **How to ride** changes it at any time; and **Stop**.
 
 ## Learn more
 
 - [The ride](docs/riding.md): everything a ride does and does not do, riding as a small flier, and the sloop behind a ship.
-- [Behind nobody](docs/wandering.md): a ride of your own, left alone or steered, and its keys.
+- [Behind nobody](docs/wandering.md): an op's ride of their own, left alone or steered, and its keys.
 - [What carries you](docs/creatures.md): the creature for each kind of land, the flier when the leader takes to the air, and how another mod adds creatures of its own.
 
 ## For server owners

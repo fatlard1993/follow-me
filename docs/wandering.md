@@ -1,6 +1,6 @@
 # Behind nobody
 
-`/follow nobody` puts you on a ride with nobody to follow. It is the same ride in every other way: the creature suits the land and swaps as it changes, and neither you nor it can be hurt.
+`/follow nobody` puts an op on a ride with nobody to follow, and `/follow assign <players> nobody` puts anybody an op names on one. A ride that cannot be hurt, goes anywhere and flies is a thing to hand out, not to take, so nobody else can start one: behind a leader, it is that leader who said yes. It is the same ride in every other way: the creature suits the land and swaps as it changes, and neither you nor it can be hurt.
 
 - **Left alone** it goes somewhere by itself: off the way you face, toward somewhere a good way off, and on to somewhere else once there. It climbs over what is in its way and settles back down after, comes up to the top of water, and turns back if it stays stuck.
 - **Any movement key** takes over at once. Leave the keys a few seconds and it sets off on its own again, the way it is going.

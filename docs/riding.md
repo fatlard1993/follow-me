@@ -21,7 +21,7 @@ A ride suits a small child well: once the offer is accepted, there is nothing to
 
 `/follow as <creature>` has you ride as a small creature instead of on one: a parrot, allay, bee, bat, chicken or baby happy ghast (`ghastling`) flitting along the trail, or a cat, fox, rabbit or frog trotting along it. Everybody else sees only the creature, wearing your name. You see from it: your view sits low on the creature, and you see none of it, as you see none of yourself. It is the same ride in every other way, and you can switch at any time, on a ride or before one; the choice stays with you for every ride after. `/follow on` goes back to riding on a creature that suits the land.
 
-`/follow choose` asks which in a dialog with a picture of each, and the Follow menu asks it on the way into a ride: **Ride along** picks who by face and then how to ride before the ask goes, **Wander** asks how before you set off, and **How to ride** changes it at any time. Closing the dialog changes nothing and asks nobody. Other mods can add creatures of their own to the list: see [For mod makers](creatures.md#for-mod-makers).
+`/follow choose` asks which in a dialog with a picture of each, and the Follow menu asks it on the way into a ride: **Ride along** picks who by face and then how to ride before the ask goes, **Wander**, for ops, asks how before you set off, and **How to ride** changes it at any time. Closing the dialog changes nothing and asks nobody. Other mods can add creatures of their own to the list: see [For mod makers](creatures.md#for-mod-makers).
 
 ## Behind a ship
 

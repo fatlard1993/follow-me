@@ -13,7 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.commands.CommandPermissionLevels;
 /**
  * {@code /follow <player>} asks to ride along behind them, {@code /follow lead <player>} offers
- * them a ride behind you, {@code /follow nobody} puts you on a ride of your own to steer,
+ * them a ride behind you, {@code /follow nobody} puts an op on a ride of their own to steer,
  * {@code /follow stop} ends any of them. {@code /follow as <creature>} rides as a small flier
  * rather than on a creature, and {@code /follow on} rides on one again: before a ride or during it.
  * {@code /follow choose} asks which in a dialog, and {@code choose <player>} and {@code choose nobody}
@@ -43,7 +43,7 @@ public final class FollowCommands {
 					HowToRide.ask(context.getSource().getPlayerOrException(), "How to ride", () -> {});
 					return 1;
 				})
-				.then(Commands.literal("nobody").executes(context -> {
+				.then(Commands.literal("nobody").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).executes(context -> {
 					ServerPlayer self = context.getSource().getPlayerOrException();
 					HowToRide.ask(self, "Wander", () -> Tethers.wander(self));
 					return 1;
@@ -52,7 +52,9 @@ public final class FollowCommands {
 					HowToRide.ask(self, "Ride along behind " + Tethers.name(other), () -> {
 						if (!other.isRemoved()) Asks.send(self, other, Asks.Way.FOLLOW);
 					})))))
-			.then(Commands.literal("nobody").executes(context ->
+			// A ride behind nobody is a mount that cannot be hurt, goes anywhere and flies: an op's,
+			// to hand out with assign. Behind somebody it is a lift, and that somebody said yes.
+			.then(Commands.literal("nobody").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).executes(context ->
 				Tethers.wander(context.getSource().getPlayerOrException()) ? 1 : 0))
 			.then(Commands.literal("lead").then(Commands.argument("player", EntityArgument.player())
 				.executes(context -> pair(context, (self, other) -> Asks.send(self, other, Asks.Way.LEAD)))))
