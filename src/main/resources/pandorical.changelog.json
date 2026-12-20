@@ -5,6 +5,14 @@
   ],
   "group": "Getting around",
   "versions": {
+    "1.2.16": [
+      "Riding as a creature, the rider sees from it: shrunk so their view sits on its back, and the creature drawn as nothing to them alone.",
+      "More creatures to ride on and as, and other mods add their own through the follow-me entrypoint: a dolphin in warm seas, a camel husk by night, a zombie horse in the pale garden, a giant rabbit in flower forests, a donkey in meadows; as a chicken, ghastling, cat, fox, rabbit or frog.",
+      "Riding along and wandering ask how to ride first, in a dialog with each creature's egg, and the Follow menu trades its five ride buttons for one that asks the same.",
+      "The suite's own creatures carry a rider where they live, when their mods are installed: stone giants on their mountains and shores, black and brown bears in their woods, sharks in their seas; a creature that sets its own scale is fitted against its type's size, not twice over.",
+      "The baby ender dragon's hatchlings carry a rider in the End, and a baby one is a creature to ride as, from the Baby Ender Dragon whose hatchlings hold still while ridden.",
+      "A ride behind nobody is an op's, to take or hand out with /follow assign; anyone else rides behind somebody who said yes."
+    ],
     "1.2.15": [
       "The readme shows the mod at work in pictures that each earn their place, cropped to their subject and no heavier than a readme needs."
     ],
