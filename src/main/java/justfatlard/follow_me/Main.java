@@ -12,7 +12,7 @@ import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -93,9 +93,10 @@ public class Main implements ModInitializer {
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) ->
 			!(player instanceof ServerPlayer rider && Tethers.carried(rider)));
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> Rides.onLoad(entity));
-		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
-			Asks.forget(server, handler.getPlayer().getUUID());
-			Tethers.forget(server, handler.getPlayer().getUUID());
+		// Whoever rode behind them is moved, and the networking DISCONNECT event can come on the network's thread.
+		ServerPlayerEvents.LEAVE.register(player -> {
+			Asks.forget(player.level().getServer(), player.getUUID());
+			Tethers.forget(player.level().getServer(), player.getUUID());
 		});
 
 		FollowConfig.menu();
