@@ -5,6 +5,9 @@
   ],
   "group": "Getting around",
   "versions": {
+    "1.2.18": [
+      "Someone riding behind a player whose connection drops is always set down safely where that player was."
+    ],
     "1.2.16": [
       "Riding as a creature, the rider sees from it: shrunk so their view sits on its back, and the creature drawn as nothing to them alone.",
       "More creatures to ride on and as, and other mods add their own through the follow-me entrypoint: a dolphin in warm seas, a camel husk by night, a zombie horse in the pale garden, a giant rabbit in flower forests, a donkey in meadows; as a chicken, ghastling, cat, fox, rabbit or frog.",
