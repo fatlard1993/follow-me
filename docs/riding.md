@@ -27,4 +27,4 @@ A ride suits a small child well: once the offer is accepted, there is nothing to
 
 With [Big Boats](https://github.com/fatlard1993/big-boats) installed, following somebody at the wheel of a ship puts you on a little ship of your own: a seven-block sloop with a mast and a sail, built of the same planks and sail cloth as hers, sailing in her wake and keeping clear of her stern. When she docks, or her captain lets go of the wheel, it goes back to a creature as usual.
 
-The sloop is drawn by Pandorical, so it needs Pandorical on the follower's game; without it they follow on a nautilus as they would at sea. It is never part of the world: it places no blocks, docks nowhere, and is gone when the ride ends.
+The sloop is drawn by Pandorical; a follower whose game cannot draw it follows on a nautilus as at sea. It is never part of the world: it places no blocks, docks nowhere, and is gone when the ride ends.

@@ -40,7 +40,7 @@ There is a **Follow** action menu too. **Ride along** picks who by face and then
 ### Installing
 
 - Minecraft, Fabric Loader, [Fabric API](https://modrinth.com/mod/fabric-api): the versions declared in this mod's `gradle.properties`.
-- [Pandorical](https://github.com/fatlard1993/pandorical) on the server. A client without it can still do all of it with `/follow`, and answers asks from chat.
+- [Pandorical](https://github.com/fatlard1993/pandorical) on the server, and on every Java player's own game, which cannot join without it. All of it can be done with `/follow` as well.
 - Optional: [Big Boats](https://github.com/fatlard1993/big-boats), for following a ship on a sloop.
 
 ### Putting players behind a leader
@@ -49,7 +49,7 @@ There is a **Follow** action menu too. **Ride along** picks who by face and then
 
 ### Pandorical
 
-Pandorical is required on the server. The notice tray asks arrive in, the Follow action menu, the command help and the mod's page of the mod menu are all its. Following itself needs nothing on the client: the rides are ordinary creatures, so they work the same for a player without Pandorical.
+Pandorical is required on the server. The notice tray asks arrive in, the Follow action menu, the command help and the mod's page of the mod menu are all its. Players need Pandorical on their own game as well: a server running it turns away a Java game without it. The rides are ordinary creatures.
 
 ### Configuration
 
